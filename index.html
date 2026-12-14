@@ -39,6 +39,20 @@
   PREVIEW MODE: in Settings, tap "Ascend v1.2" five times.
 
   CHANGELOG
+  v1.6  Winter Arc
+        - Season mode: pick an end date (12 weeks by default) and up to five
+          non-negotiables. Settings > Winter Arc, or Profile > Winter Arc.
+        - Frost theme for the whole arc: ice replaces pink, colder surfaces,
+          frost hairlines, crystals in the top corners. Off when the arc ends.
+        - Day 1 card: your card and ratings are frozen when the arc starts.
+          On the last day the reveal puts Day 1 next to the new card and
+          counts up every rating change.
+        - Winter Arc card (special edition): check every non-negotiable on
+          80% of arc days. Freezes, vacations, and rest days don't count
+          against you. Only earnable during an arc.
+        - Today shows a Winter Arc strip with the day count and card progress.
+        - All brand colors now run through CSS variables (--pink-rgb etc.),
+          so a theme only has to change :root.
   v1.2  Reflection rebuild, trends, streak celebration
         - Completion keeps counting past 100% when you beat your goal
           (the number turns pink).
@@ -94,8 +108,9 @@
   --bg:#000000;--card:#1C1C1E;--raised:#2C2C2E;--raised2:#3A3A3C;
   --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
   --text:#FFFFFF;--text2:#D1D1D6;--text3:#9C9CA3;
-  --blue:#2952E3;--blue-text:#7390FF;--blue-soft:rgba(41,82,227,.14);
-  --pink:#FF1493;--violet:#8A4DEB;--pink-soft:rgba(255,20,147,.12);
+  --blue:#2952E3;--blue-text:#7390FF;--blue-soft:rgba(var(--blue-rgb),.14);
+  --pink:#FF1493;--violet:#8A4DEB;--pink-soft:rgba(var(--pink-rgb),.12);
+  --pink-rgb:255,20,147;--blue-rgb:41,82,227;--bt-rgb:115,144,255;--pink-hi:#FF8AC8;--on-pink:#FFFFFF;
   --danger:#FF5A52;
   --tab-h:58px;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Helvetica Neue",sans-serif;
@@ -151,7 +166,7 @@ input,textarea{font:inherit;color:var(--text)}
 .seg-name{font-size:12px;color:var(--text3);margin-top:8px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Banner */
-.banner{display:flex;align-items:center;gap:12px;background:var(--pink-soft);border:1px solid rgba(255,20,147,.38);border-radius:18px;padding:12px 8px 12px 16px;margin-top:18px;animation:drop .4s var(--ease)}
+.banner{display:flex;align-items:center;gap:12px;background:var(--pink-soft);border:1px solid rgba(var(--pink-rgb),.38);border-radius:18px;padding:12px 8px 12px 16px;margin-top:18px;animation:drop .4s var(--ease)}
 @keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .banner-main{flex:1;display:flex;align-items:center;gap:12px;min-width:0;text-align:left}
 .banner .ic{color:var(--pink);width:22px;height:22px}
@@ -182,7 +197,7 @@ input,textarea{font:inherit;color:var(--text)}
 .empty{color:var(--text3);font-size:15px;margin:6px 0 14px;line-height:1.45}
 
 /* Fix card */
-.fix{display:flex;gap:14px;align-items:flex-start;background:rgba(41,82,227,.24);border:1px solid rgba(115,144,255,.55);border-radius:20px;padding:16px 18px;margin-top:24px}
+.fix{display:flex;gap:14px;align-items:flex-start;background:rgba(var(--blue-rgb),.24);border:1px solid rgba(var(--bt-rgb),.55);border-radius:20px;padding:16px 18px;margin-top:24px}
 .fix .ic{color:var(--blue-text);margin-top:2px}
 .fix-l{font-size:13px;color:var(--blue-text);font-weight:650}
 .fix-t{font-size:17px;font-weight:650;letter-spacing:-.015em;margin-top:2px;line-height:1.35;word-break:break-word}
@@ -236,13 +251,13 @@ input,textarea{font:inherit;color:var(--text)}
 .btn-primary{background:var(--blue);color:#fff}
 .btn-primary:disabled{background:var(--raised);color:var(--text3);cursor:default;transform:none}
 .btn-secondary{background:var(--raised);color:var(--text)}
-.btn-pink{background:var(--pink);color:#fff}
+.btn-pink{background:var(--pink);color:var(--on-pink)}
 .btn-text{min-height:48px;color:var(--blue-text)}
 .btn-text.danger{color:var(--danger)}
 .btn + .btn{margin-top:10px}
 .small-btn{height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:650;background:var(--raised);color:var(--text);flex:none;transition:transform .12s}
 .small-btn:active{transform:scale(.95)}
-.small-btn.pink{background:var(--pink);color:#fff}
+.small-btn.pink{background:var(--pink);color:var(--on-pink)}
 .small-btn.blue{background:var(--blue);color:#fff}
 
 /* History */
@@ -256,8 +271,8 @@ input,textarea{font:inherit;color:var(--text)}
 .hrow-d{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tag.edit{display:inline-flex;align-items:center;gap:4px;color:var(--blue-text);background:var(--blue-soft)}
 .tag.edit .ic{width:12px;height:12px;stroke-width:2.2}
-.hrow.editable{background:rgba(41,82,227,.06)}
-.hrow-ref{display:block;width:100%;text-align:left;padding:0 18px 12px;color:var(--blue-text);font-size:13px;font-weight:650;background:rgba(41,82,227,.06)}
+.hrow.editable{background:rgba(var(--blue-rgb),.06)}
+.hrow-ref{display:block;width:100%;text-align:left;padding:0 18px 12px;color:var(--blue-text);font-size:13px;font-weight:650;background:rgba(var(--blue-rgb),.06)}
 .hrow-main{flex:1;min-width:0}
 .hrow-d{font-size:16px;font-weight:600}
 .hrow-s{font-size:13px;color:var(--text3);margin-top:2px;display:flex;gap:8px;align-items:center}
@@ -275,10 +290,10 @@ input,textarea{font:inherit;color:var(--text)}
 /* Rewards */
 .section-h{font-size:15px;font-weight:650;color:var(--text3);margin:28px 4px 10px}
 .reward{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 16px 18px;margin-top:10px;cursor:pointer}
-.reward.ready{border-color:rgba(255,20,147,.45)}
+.reward.ready{border-color:rgba(var(--pink-rgb),.45)}
 .reward-ic{width:40px;height:40px;border-radius:12px;background:var(--blue-soft);display:grid;place-items:center;color:var(--blue-text);flex:none}
-.reward.ready{background:rgba(255,20,147,.1)}
-.reward.ready .reward-ic{background:var(--pink);color:#fff}
+.reward.ready{background:rgba(var(--pink-rgb),.1)}
+.reward.ready .reward-ic{background:var(--pink);color:var(--on-pink)}
 .reward-main{flex:1;min-width:0}
 .reward-n{font-size:16px;font-weight:650;line-height:1.3;word-break:break-word}
 .reward-c{font-size:13px;color:var(--text3);margin-top:3px;font-weight:500}
@@ -389,7 +404,7 @@ input[type="date"].txt::-webkit-date-and-time-value{text-align:left}
 .rf-areas{display:flex;flex-wrap:wrap;gap:8px}
 .rf-area{padding:10px 14px;border-radius:999px;background:var(--raised);border:1px solid transparent;font-size:14px;font-weight:600;transition:background .15s,border-color .15s}
 .rf-area.on{background:color-mix(in srgb,var(--tc) 22%,var(--raised));border-color:var(--tc)}
-.rf-plan{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--blue-soft);border:1px solid rgba(115,144,255,.35)}
+.rf-plan{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--blue-soft);border:1px solid rgba(var(--bt-rgb),.35)}
 .rf-plan .ic{color:var(--blue-text);margin-top:1px}
 .rf-plan b{display:block;font-size:13px;color:var(--blue-text);font-weight:650}
 .rf-plan span{font-size:14px;color:var(--text2)}
@@ -425,12 +440,12 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .sc.show{opacity:1;visibility:visible;transition:opacity .3s ease}
 .sc canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sc-in{position:relative;width:100%;max-width:420px;padding:calc(env(safe-area-inset-top,0px) + 24px) 28px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;align-items:center;text-align:center}
-.sc-flame{width:132px;height:132px;transform:scale(.3);opacity:0;filter:drop-shadow(0 0 0 rgba(255,20,147,0))}
+.sc-flame{width:132px;height:132px;transform:scale(.3);opacity:0;filter:drop-shadow(0 0 0 rgba(var(--pink-rgb),0))}
 .sc-flame svg{width:100%;height:100%;display:block}
 .sc.go .sc-flame{animation:scFlame .7s cubic-bezier(.2,1.6,.4,1) forwards}
 .sc.land .sc-flame{animation:scFlame .7s cubic-bezier(.2,1.6,.4,1) forwards,scGlow 1.8s ease-in-out .7s infinite alternate}
 @keyframes scFlame{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
-@keyframes scGlow{from{filter:drop-shadow(0 0 14px rgba(255,20,147,.45))}to{filter:drop-shadow(0 0 34px rgba(255,20,147,.85))}}
+@keyframes scGlow{from{filter:drop-shadow(0 0 14px rgba(var(--pink-rgb),.45))}to{filter:drop-shadow(0 0 34px rgba(var(--pink-rgb),.85))}}
 .sc-num{padding:0 .1em;font-size:128px;font-weight:900;letter-spacing:-.06em;line-height:.95;margin-top:6px;font-variant-numeric:tabular-nums;color:#fff;opacity:0;transform:translateY(16px)}
 .sc.go .sc-num{animation:scUp .45s var(--ease) .15s forwards}
 .sc.land .sc-num{animation:scPop .55s cubic-bezier(.2,1.8,.4,1) forwards;background:linear-gradient(180deg,#fff 20%,#FF5AB4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -446,7 +461,7 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .sc-dot .ic{width:16px;height:16px;color:var(--ice)}
 .sc-day.hit .sc-dot{background:var(--pink)}
 .sc-day.ice .sc-dot{background:rgba(159,224,255,.16)}
-.sc-day.now .sc-dot{border-color:#fff;box-shadow:0 0 0 4px rgba(255,20,147,.25)}
+.sc-day.now .sc-dot{border-color:#fff;box-shadow:0 0 0 4px rgba(var(--pink-rgb),.25)}
 .sc-day.now small{color:#fff}
 .sc.land .sc-day.now .sc-dot{animation:scDot .5s cubic-bezier(.2,1.8,.4,1)}
 @keyframes scDot{0%{transform:scale(.4)}100%{transform:scale(1)}}
@@ -477,7 +492,7 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .prof-motto{color:var(--text2);font-size:16px;margin:8px auto 0;max-width:32ch;line-height:1.45}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
 .chip{background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;color:var(--text2)}
-.chip.num{background:var(--pink);border-color:var(--pink);color:#fff}
+.chip.num{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
 .prof .btn{margin-top:20px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -505,8 +520,8 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .rw-grp{font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 0}
 .rw-task .box{width:22px;height:22px;border-radius:7px;border:2px solid #5A5A5E;display:grid;place-items:center;flex:none;color:transparent;transition:background .15s,border-color .15s}
 .rw-task .box .ic{width:14px;height:14px}
-.rw-task.on{border-color:var(--pink);background:rgba(255,20,147,.1)}
-.rw-task.on .box{background:var(--pink);border-color:var(--pink);color:#fff}
+.rw-task.on{border-color:var(--pink);background:rgba(var(--pink-rgb),.1)}
+.rw-task.on .box{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
 /* Dawn */
 .dawn{position:relative;height:90vh;height:90svh;min-height:540px;overflow:hidden;background:#000;isolation:isolate;touch-action:pan-y !important}
 .dawn canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -593,11 +608,11 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .pl-dots{display:flex;gap:3px;height:6px}
 .pl-dots i{width:6px;height:6px;border-radius:50%}
 .pl-dots i.rest{background:#35C9A5;opacity:.6}
-.pl-day.today{background:linear-gradient(160deg,var(--pink),#B5006A);border-color:transparent;box-shadow:0 8px 24px -8px rgba(255,20,147,.7)}
+.pl-day.today{background:linear-gradient(160deg,var(--pink),#B5006A);border-color:transparent;box-shadow:0 8px 24px -8px rgba(var(--pink-rgb),.7)}
 .pl-day.today .pl-dw{color:rgba(255,255,255,.85)}
 .pl-day.today .pl-dots i{box-shadow:0 0 0 1.5px #fff}
 .pl-day.has:not(.today){border-color:var(--line2)}
-.pl-sum{display:flex;align-items:center;gap:18px;margin-top:14px;padding:18px;border-radius:24px;background:radial-gradient(120% 140% at 0% 0%,rgba(255,20,147,.22),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(41,82,227,.28),transparent 55%),var(--card);border:1px solid var(--line2)}
+.pl-sum{display:flex;align-items:center;gap:18px;margin-top:14px;padding:18px;border-radius:24px;background:radial-gradient(120% 140% at 0% 0%,rgba(var(--pink-rgb),.22),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(var(--blue-rgb),.28),transparent 55%),var(--card);border:1px solid var(--line2)}
 .pl-big{position:relative;flex:none;width:96px;height:96px}
 .pl-big .pl-mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
 .pl-big .pl-mid b{font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
@@ -618,13 +633,13 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .se-hero-art{position:absolute;right:-18px;bottom:-22px;width:150px;height:150px;color:var(--tc);opacity:.13;z-index:-1;animation:plBob 4.5s ease-in-out infinite}
 .se-hero-art .ic{width:100%;height:100%;stroke-width:1.4}
 @keyframes plBob{50%{transform:translateY(-10px) rotate(-6deg)}}
-.pl-cd{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:750;color:#fff;background:rgba(255,20,147,.25);border:1px solid rgba(255,20,147,.55);padding:5px 11px;border-radius:999px}
+.pl-cd{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:750;color:#fff;background:rgba(var(--pink-rgb),.25);border:1px solid rgba(var(--pink-rgb),.55);padding:5px 11px;border-radius:999px}
 .pl-cd::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pink);animation:plPulse 1.6s ease-in-out infinite}
-@keyframes plPulse{50%{box-shadow:0 0 0 6px rgba(255,20,147,0);opacity:.6}0%{box-shadow:0 0 0 0 rgba(255,20,147,.7)}}
+@keyframes plPulse{50%{box-shadow:0 0 0 6px rgba(var(--pink-rgb),0);opacity:.6}0%{box-shadow:0 0 0 0 rgba(var(--pink-rgb),.7)}}
 .se-hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .se-hero-ring{position:relative;flex:none;width:58px;height:58px}
 .se-hero-ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
-.pl-hero .se-hero-open{background:var(--pink);color:#fff;box-shadow:0 8px 20px -8px rgba(255,20,147,.9)}
+.pl-hero .se-hero-open{background:var(--pink);color:var(--on-pink);box-shadow:0 8px 20px -8px rgba(var(--pink-rgb),.9)}
 .pl-tl{position:relative;padding-left:22px}
 .pl-tl::before{content:"";position:absolute;left:6px;top:18px;bottom:18px;width:2px;border-radius:1px;background:linear-gradient(var(--pink),var(--blue),transparent)}
 .pl-tl-item{position:relative}
@@ -641,7 +656,7 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .pl-chip button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#7FE3CB}
 .pl-add{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:16px;background:var(--raised);font-size:13px;font-weight:700;color:var(--text2)}
 .pl-add .ic{width:14px;height:14px}
-.pl-empty{text-align:center;margin-top:26px;padding:30px 22px 26px;border-radius:26px;background:radial-gradient(80% 90% at 50% 0%,rgba(255,20,147,.18),transparent 70%),var(--card);border:1px solid var(--line2)}
+.pl-empty{text-align:center;margin-top:26px;padding:30px 22px 26px;border-radius:26px;background:radial-gradient(80% 90% at 50% 0%,rgba(var(--pink-rgb),.18),transparent 70%),var(--card);border:1px solid var(--line2)}
 .pl-empty svg{width:120px;height:120px}
 .pl-empty h3{font-size:22px;font-weight:800;letter-spacing:-.03em;margin:6px 0 6px}
 .pl-empty p{color:var(--text3);font-size:15px;margin:0 0 18px}
@@ -680,15 +695,15 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .st-dot{width:10px;height:10px;border-radius:50%;flex:none;margin-right:10px;box-shadow:0 0 10px currentColor}
 .set-card{position:relative;background:radial-gradient(130% 90% at 0% 0%,color-mix(in srgb,var(--pc,var(--blue)) 15%,transparent),transparent 55%),var(--card);border-color:color-mix(in srgb,var(--pc,var(--blue)) 22%,var(--line))}
 .q{background:radial-gradient(130% 70% at 0% 0%,color-mix(in srgb,var(--pc,var(--blue)) 12%,transparent),transparent 55%),var(--card)}
-.reward{background:radial-gradient(120% 120% at 0% 0%,rgba(41,82,227,.14),transparent 60%),var(--card)}
-.reward.ready{background:radial-gradient(120% 120% at 0% 0%,rgba(255,20,147,.28),transparent 60%),rgba(255,20,147,.08);box-shadow:0 10px 30px -14px rgba(255,20,147,.8)}
-.reward.ready .reward-ic{box-shadow:0 0 18px rgba(255,20,147,.7)}
-.big-empty{background:radial-gradient(80% 90% at 50% 0%,rgba(255,20,147,.14),transparent 70%),var(--card);border-color:var(--line2)}
+.reward{background:radial-gradient(120% 120% at 0% 0%,rgba(var(--blue-rgb),.14),transparent 60%),var(--card)}
+.reward.ready{background:radial-gradient(120% 120% at 0% 0%,rgba(var(--pink-rgb),.28),transparent 60%),rgba(var(--pink-rgb),.08);box-shadow:0 10px 30px -14px rgba(var(--pink-rgb),.8)}
+.reward.ready .reward-ic{box-shadow:0 0 18px rgba(var(--pink-rgb),.7)}
+.big-empty{background:radial-gradient(80% 90% at 50% 0%,rgba(var(--pink-rgb),.14),transparent 70%),var(--card);border-color:var(--line2)}
 .se-card{background:radial-gradient(120% 120% at 0% 50%,color-mix(in srgb,var(--tc) 12%,transparent),transparent 55%),var(--card)}
 
 /* ===== Reflection v3 ===== */
 .rf-hero{position:relative;overflow:hidden;margin-top:14px;border-radius:26px;padding:20px;isolation:isolate;background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 45%,#000),#07091A 60%,#000);border:1px solid color-mix(in srgb,var(--tc) 50%,transparent)}
-.rf-hero::before{content:"";position:absolute;right:-25%;top:-55%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,20,147,.45),transparent);z-index:-1;animation:plBob 6s ease-in-out infinite}
+.rf-hero::before{content:"";position:absolute;right:-25%;top:-55%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--pink-rgb),.45),transparent);z-index:-1;animation:plBob 6s ease-in-out infinite}
 .rf-hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rf-hero-d{font-size:13px;color:var(--text2);font-weight:600}
 .rf-hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:14px}
@@ -811,7 +826,7 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .dn-btn .ic{width:16px;height:16px;stroke-width:2.4}
 .dn-btn:active{transform:scale(.9)}
 .dn-btn:disabled{opacity:.28;cursor:default;transform:none}
-.past-card{display:flex;align-items:center;gap:12px;background:var(--blue-soft);border:1px solid rgba(115,144,255,.5);border-radius:20px;padding:12px 10px 12px 18px;margin-top:18px}
+.past-card{display:flex;align-items:center;gap:12px;background:var(--blue-soft);border:1px solid rgba(var(--bt-rgb),.5);border-radius:20px;padding:12px 10px 12px 18px;margin-top:18px}
 .past-card .ic{color:var(--blue-text)}
 .past-card div{flex:1;min-width:0;display:flex;flex-direction:column}
 .past-card b{font-size:15px;font-weight:650}
@@ -826,7 +841,7 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .rd-row small{display:block;font-size:13px;color:var(--text3);font-weight:500}
 .tag.rest{color:#8FD6A8;background:rgba(80,190,120,.14)}
 .tag.ice{color:var(--blue-text);background:var(--blue-soft)}
-.banner.ice{background:rgba(115,144,255,.1);border-color:rgba(115,144,255,.42)}
+.banner.ice{background:rgba(var(--bt-rgb),.1);border-color:rgba(var(--bt-rgb),.42)}
 .banner.ice .ic,.banner.ice .banner-t{color:var(--blue-text)}
 .freeze-chip{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:13px;font-weight:650;color:var(--blue-text);font-variant-numeric:tabular-nums}
 .freeze-chip .ic{width:15px;height:15px;stroke-width:2}
@@ -848,7 +863,7 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .t-bronze{--frame:linear-gradient(160deg,#C48A5A,#5A3A22);--glow:rgba(196,138,90,.22)}
 .t-silver{--frame:linear-gradient(160deg,#E6E9F2,#7D8499);--glow:rgba(230,233,242,.16)}
 .t-gold{--frame:linear-gradient(160deg,#F5D27A,#A4782B);--glow:rgba(245,210,122,.2)}
-.t-special{--frame:linear-gradient(160deg,var(--blue),var(--pink));--glow:rgba(255,20,147,.26)}
+.t-special{--frame:linear-gradient(160deg,var(--blue),var(--pink));--glow:rgba(var(--pink-rgb),.26)}
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start}
 .pc-ring{position:relative;width:70px;height:70px}
 .pc-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -978,11 +993,11 @@ input[type=number].txt::-webkit-inner-spin-button{-webkit-appearance:none;margin
 .bx-acts button.on{background:var(--blue);color:#fff}
 .bx-pack{width:100%;aspect-ratio:5/7.2;border-radius:16px;background:linear-gradient(160deg,#10183A,#000);border:2px solid #2451E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;animation:bxPulse 1.8s ease-in-out infinite}
 .bx-pack b{font-size:15px}.bx-pack small{font-size:12px;color:var(--text3)}
-.bx-packlogo{font-size:44px;font-weight:900;letter-spacing:-.06em;background:linear-gradient(135deg,#4F7BFF,#FF1493);-webkit-background-clip:text;background-clip:text;color:transparent}
-@keyframes bxPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,20,147,.0)}50%{box-shadow:0 0 22px 4px rgba(255,20,147,.45)}}
-.bx-pv{display:flex;align-items:center;gap:10px;background:rgba(255,20,147,.1);border:1px solid rgba(255,79,163,.45);border-radius:16px;padding:12px 14px;margin-top:16px;font-size:14px;color:var(--text2)}
+.bx-packlogo{font-size:44px;font-weight:900;letter-spacing:-.06em;background:linear-gradient(135deg,var(--blue-text),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes bxPulse{0%,100%{box-shadow:0 0 0 0 rgba(var(--pink-rgb),.0)}50%{box-shadow:0 0 22px 4px rgba(var(--pink-rgb),.45)}}
+.bx-pv{display:flex;align-items:center;gap:10px;background:rgba(var(--pink-rgb),.1);border:1px solid rgba(255,79,163,.45);border-radius:16px;padding:12px 14px;margin-top:16px;font-size:14px;color:var(--text2)}
 .bx-pv button{flex:none;height:32px;padding:0 12px;border-radius:16px;background:var(--raised);font-size:13px;font-weight:650;color:#fff}
-.banner.card{background:rgba(255,20,147,.1);border-color:rgba(255,79,163,.45)}
+.banner.card{background:rgba(var(--pink-rgb),.1);border-color:rgba(255,79,163,.45)}
 .banner.card .ic,.banner.card .banner-t{color:var(--pink)}
 .crest-row{display:flex;align-items:center;gap:14px}
 .crest-prev{width:52px;height:52px;border-radius:14px;background:var(--raised);display:grid;place-items:center;overflow:hidden;flex:none}
@@ -1003,8 +1018,8 @@ select.txt{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 .pack.ended .pk-skip{display:none}
 .pk-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;z-index:3;height:36px;padding:0 16px;border-radius:18px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:650}
 .po-packwrap{display:flex;flex-direction:column;align-items:center;gap:26px;margin-top:-6vh}
-.po-pack{position:relative;width:min(200px,54vw);aspect-ratio:5/7.2;border-radius:18px;padding:3px;background:linear-gradient(160deg,#4F7BFF,#FF1493);animation:poPulse 1.8s ease-in-out infinite}
-@keyframes poPulse{0%,100%{box-shadow:0 0 30px rgba(79,123,255,.35);transform:scale(1)}50%{box-shadow:0 0 60px rgba(255,20,147,.55);transform:scale(1.03)}}
+.po-pack{position:relative;width:min(200px,54vw);aspect-ratio:5/7.2;border-radius:18px;padding:3px;background:linear-gradient(160deg,var(--blue-text),var(--pink));animation:poPulse 1.8s ease-in-out infinite}
+@keyframes poPulse{0%,100%{box-shadow:0 0 30px rgba(79,123,255,.35);transform:scale(1)}50%{box-shadow:0 0 60px rgba(var(--pink-rgb),.55);transform:scale(1.03)}}
 .po-pack-in{height:100%;border-radius:15px;background:radial-gradient(80% 50% at 50% 30%,rgba(79,123,255,.25),transparent),linear-gradient(160deg,#0B1030,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff}
 .po-logo{width:46%}
 .po-lbl{font-size:16px;font-weight:850;letter-spacing:.3em}
@@ -1071,16 +1086,148 @@ select.txt{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 .hrow-pct.hit{color:var(--gold)}
 /* Today: the color fills in as the day does */
 .dawn-tint{position:absolute;inset:0;pointer-events:none;opacity:calc(var(--prog,0) * .55);transition:opacity 1.2s ease;
-  background:radial-gradient(70% 55% at 18% 8%,rgba(41,82,227,.55),transparent 70%),radial-gradient(65% 50% at 88% 30%,rgba(255,20,147,.42),transparent 72%)}
+  background:radial-gradient(70% 55% at 18% 8%,rgba(var(--blue-rgb),.55),transparent 70%),radial-gradient(65% 50% at 88% 30%,rgba(var(--pink-rgb),.42),transparent 72%)}
 .dawn.hit .rc-n{background:linear-gradient(180deg,var(--gold-hi),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .dawn.hit .rc-n span{color:var(--gold)}
 .rings-box::after{content:"";position:absolute;inset:-8%;border-radius:50%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
   background:radial-gradient(closest-side,rgba(245,196,81,.24),rgba(245,196,81,.06) 60%,transparent 75%)}
 .dawn.hit .rings-box::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.dawn-tint,.rings-box::after{transition:none}}
+
+/* =====================================================================
+   WINTER ARC THEME  (on while an arc is running: <html class="arc">)
+   Ice takes pink's job as the accent, surfaces go cold blue-black, and
+   every panel gets a thin frost hairline on its top edge. Gold still
+   means earned. Royal blue stays.
+   ===================================================================== */
+html.arc{
+  --pink:#8EE3FF;--pink-rgb:142,227,255;--pink-hi:#E4F8FF;--pink-soft:rgba(142,227,255,.11);--on-pink:#04121C;
+  --blue:#2F5BEA;--blue-rgb:47,91,234;--blue-text:#A3BCFF;--bt-rgb:163,188,255;--blue-soft:rgba(47,91,234,.17);
+  --violet:#6F86FF;
+  --card:#0A1018;--raised:#131C27;--raised2:#1C2836;
+  --line:rgba(176,220,255,.09);--line2:rgba(176,220,255,.17);
+  --text2:#D4E3EF;--text3:#8796A7;
+  --frost:linear-gradient(90deg,rgba(210,242,255,0),rgba(210,242,255,.6) 50%,rgba(210,242,255,0));
+}
+html.arc body{background:#000}
+html.arc .streak.live .streak-num{color:var(--on-pink)}
+html.arc .stat.hot .stat-n{color:var(--on-pink)}
+html.arc .stat.hot .stat-l{color:rgba(4,18,28,.72)}
+html.arc .tabbar{background:rgba(6,11,17,.86)}
+html.arc .minibar{background:rgba(3,7,11,.8)}
+html.arc .sheet{background:#0B121B}
+html.arc :is(.box,.set-card,.list,.reward,.big-empty,.bx-link,.score,.export,.stat){position:relative}
+html.arc :is(.box,.set-card,.list,.reward,.big-empty,.bx-link,.score,.export,.stat)::before{content:"";position:absolute;left:16px;right:16px;top:-1px;height:1px;background:var(--frost);pointer-events:none}
+html.arc .st-hero-in{background:linear-gradient(150deg,#0E2A3C 0%,#060B14 58%,#000 100%)}
+/* Frost creeping in from the top corners. The crystal pattern is drawn in code (FROST). */
+.frost-veil{position:fixed;left:0;right:0;top:0;height:170px;pointer-events:none;z-index:29;opacity:0;transition:opacity 1s ease}
+.frost-veil::before,.frost-veil::after{content:"";position:absolute;top:0;width:min(42vw,210px);height:100%;background:var(--frost-img) no-repeat 0 0/100% 100%;
+  -webkit-mask-image:radial-gradient(120% 100% at 0 0,#000 25%,transparent 75%);mask-image:radial-gradient(120% 100% at 0 0,#000 25%,transparent 75%)}
+.frost-veil::before{left:0}
+.frost-veil::after{right:0;transform:scaleX(-1)}
+html.arc .frost-veil{opacity:.6}
+
+/* ---------- Winter Arc: Today strip ---------- */
+.arc-strip{width:100%;display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px;border-radius:20px;text-align:left;position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(120deg,rgba(var(--pink-rgb),.13),rgba(var(--blue-rgb),.08) 55%,rgba(0,0,0,0)),#05090E;border:1px solid rgba(var(--pink-rgb),.34);transition:transform .12s}
+.arc-strip:active{transform:scale(.985)}
+.arc-strip::before{content:"";position:absolute;left:16px;right:16px;top:-1px;height:1px;background:var(--frost,linear-gradient(90deg,transparent,#fff,transparent))}
+.arc-strip-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--pink-rgb),.14);color:var(--pink);flex:none}
+.arc-strip-ic .ic{width:22px;height:22px;stroke-width:1.6}
+.arc-strip-m{flex:1;min-width:0}
+.arc-k{font-size:11.5px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--pink)}
+.arc-strip-n{font-size:16px;font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arc-bar{height:3px;background:rgba(255,255,255,.08);margin-top:10px;position:relative;overflow:hidden}
+.arc-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--pink);box-shadow:0 0 10px rgba(var(--pink-rgb),.7)}
+.arc-strip-r{text-align:right;flex:none}
+.arc-strip-r b{display:block;font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.arc-strip-r small{display:block;font-size:11px;color:var(--text3);font-weight:600;margin-top:5px}
+.arc-strip-r.got b{color:var(--gold)}
+
+/* ---------- Winter Arc page ---------- */
+.arc-hero{position:relative;overflow:hidden;isolation:isolate;margin-top:20px;border-radius:26px;padding:22px 22px 20px;border:1px solid rgba(var(--pink-rgb),.3);
+  background:radial-gradient(110% 80% at 100% 0%,rgba(var(--pink-rgb),.17),transparent 62%),linear-gradient(165deg,#0B1622,#03070C 72%)}
+.arc-hero::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:1px;background:var(--frost)}
+.arc-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.arc-dates{font-size:13px;color:var(--text3);font-weight:600}
+.arc-big{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:16px}
+.arc-num{font-size:78px;font-weight:800;letter-spacing:-.055em;line-height:.82;font-variant-numeric:tabular-nums}
+.arc-num-l{font-size:14px;color:var(--text2);font-weight:600;margin-top:12px}
+.arc-side{text-align:right;padding-bottom:4px}
+.arc-side b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.arc-side span{font-size:12px;color:var(--text3);font-weight:600}
+.arc-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:22px}
+.arc-grid i{aspect-ratio:1;background:rgba(255,255,255,.06)}
+.arc-grid i.hit{background:var(--pink);box-shadow:0 0 8px rgba(var(--pink-rgb),.45)}
+.arc-grid i.skip{background:rgba(var(--pink-rgb),.22)}
+.arc-grid i.miss{background:rgba(255,90,82,.42)}
+.arc-grid i.now{outline:1.5px solid #fff;outline-offset:1px}
+.arc-grid i.pad{visibility:hidden}
+.arc-legend{display:flex;gap:14px;margin-top:12px;font-size:12px;color:var(--text3);font-weight:600}
+.arc-legend span{display:inline-flex;align-items:center;gap:6px}
+.arc-legend i{width:9px;height:9px;display:inline-block}
+.arc-sec{font-size:15px;font-weight:650;color:var(--text3);margin:30px 4px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.arc-sec small{font-size:13px;font-weight:600}
+.arc-panel{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.arc-panel::before{content:"";position:absolute;left:16px;right:16px;top:-1px;height:1px;background:var(--frost,transparent)}
+.arc-card-row{display:grid;grid-template-columns:118px 1fr;gap:18px;align-items:center}
+.arc-card-row .tc{width:118px}
+.arc-prog{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.arc-prog span{font-size:16px;color:var(--text3);font-weight:700;letter-spacing:-.01em}
+.arc-prog-l{font-size:13px;color:var(--text3);font-weight:600;margin-top:6px}
+.arc-note{font-size:14px;line-height:1.45;color:var(--text2);margin-top:12px}
+.arc-note.warn{color:var(--danger)}
+.arc-note.good{color:var(--gold)}
+.arc-nn{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:16px;font-weight:550}
+.arc-nn:first-child{border-top:0;padding-top:2px}
+.arc-nn i{width:22px;height:22px;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;flex:none}
+.arc-nn i .ic{width:14px;height:14px;stroke-width:2.6;color:var(--on-pink);opacity:0}
+.arc-nn.on i{background:var(--pink);border-color:var(--pink)}
+.arc-nn.on i .ic{opacity:1}
+.arc-nn.on span{color:var(--text3)}
+.arc-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.arc-duo-l{font-size:11.5px;font-weight:750;color:var(--text3);text-align:center;margin-top:10px;letter-spacing:.1em;text-transform:uppercase}
+.arc-duo-l.ice{color:var(--pink)}
+.arc-cmp{margin-top:18px}
+.arc-cmp-row{display:grid;grid-template-columns:1fr 50px 54px 66px;align-items:center;gap:6px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+.arc-cmp-row:first-child{border-top:0}
+.arc-cmp-row.h{font-size:11px;font-weight:750;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding-top:0}
+.arc-cmp-row b{text-align:right;font-weight:750}
+.arc-cmp-row span{font-weight:600}
+.arc-cmp-row em{font-style:normal;text-align:right;font-weight:800}
+.arc-cmp-row .up{color:var(--pink)}.arc-cmp-row .down{color:var(--danger)}.arc-cmp-row .flat{color:var(--text3)}
+.arc-cmp-row.ovr{font-size:17px}
+.arc-cmp-row.ovr span{font-weight:800}
+.arc-acts{display:grid;gap:10px;margin-top:26px}
+.arc-start{position:relative;overflow:hidden;isolation:isolate;margin-top:22px;border-radius:26px;padding:24px 22px;border:1px solid rgba(142,227,255,.3);background:radial-gradient(110% 80% at 100% 0%,rgba(142,227,255,.16),transparent 62%),linear-gradient(165deg,#0B1622,#03070C 72%)}
+.arc-start h2{font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:12px 0 0}
+.arc-start p{color:var(--text2);font-size:15px;line-height:1.5;margin:10px 0 18px}
+.arc-start .k{color:#8EE3FF}
+.arc-start .btn{background:#8EE3FF;color:#04121C}
+
+/* ---------- Winter Arc: the reveal ---------- */
+.arc-rv{position:fixed;inset:0;z-index:85;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s;
+  background:radial-gradient(120% 60% at 50% 0%,#0E2436 0%,#03070C 55%,#000 100%)}
+.arc-rv.show{opacity:1;visibility:visible;transition:opacity .35s ease}
+.arc-rv::before{content:"";position:fixed;inset:0 0 auto 0;height:220px;pointer-events:none;background:var(--frost-img) no-repeat 0 0/min(60vw,300px) 100%;opacity:.6;
+  -webkit-mask-image:radial-gradient(120% 100% at 0 0,#000 25%,transparent 75%);mask-image:radial-gradient(120% 100% at 0 0,#000 25%,transparent 75%)}
+.arc-rv-in{position:relative;max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 28px) 22px calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center}
+.arc-rv h2{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:10px 0 6px}
+.arc-rv-sub{color:var(--text3);font-size:15px;font-weight:550}
+.arc-rv .arc-duo{margin-top:26px;text-align:left}
+.arc-rv-card{opacity:0;transform:translateY(18px) scale(.96)}
+.arc-rv.go .arc-rv-card{animation:rvIn .7s var(--ease) forwards}
+.arc-rv.go .arc-rv-card.b{animation-delay:.9s}
+@keyframes rvIn{to{opacity:1;transform:none}}
+.arc-rv .arc-cmp{text-align:left;opacity:0}
+.arc-rv.go .arc-cmp{animation:fade .5s ease 1.7s forwards}
+.arc-rv .btn{margin-top:24px;background:#8EE3FF;color:#04121C;opacity:0}
+.arc-rv.go .btn{animation:fade .4s ease 2.4s forwards}
+@media (prefers-reduced-motion:reduce){.arc-rv .arc-rv-card,.arc-rv .arc-cmp,.arc-rv .btn{opacity:1;transform:none;animation:none!important}}
 </style>
 </head>
 <body>
+<div class="frost-veil" aria-hidden="true"></div>
 <section class="dawn" id="dawn" aria-label="Today at a glance">
   <div class="dawn-bg" id="dawnBg" aria-hidden="true"><canvas id="dawnCanvas"></canvas><div class="dawn-scrim"></div><div class="dawn-tint"></div></div>
   <div class="dawn-inner" id="dawnInner">
@@ -1136,7 +1283,7 @@ select.txt{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 <section class="sc" id="streakCel" role="dialog" aria-modal="true" aria-label="Streak locked in">
   <canvas id="scFx" aria-hidden="true"></canvas>
   <div class="sc-in">
-    <div class="sc-flame" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="scGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2952E3"/><stop offset=".55" stop-color="#FF1493"/><stop offset="1" stop-color="#FF8AC8"/></linearGradient></defs><path fill="url(#scGrad)" d="M12 21.5c3.9 0 6.5-2.6 6.5-6.2 0-3.3-2.1-5.3-3.7-7.6-.4 1.8-1.3 2.8-2.7 3.3.4-2.9-.9-5.7-3.2-7.5.2 2.8-1.4 4.7-2.8 7C5 12.2 5.5 13.6 5.5 15.3c0 3.6 2.6 6.2 6.5 6.2z"/></svg></div>
+    <div class="sc-flame" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="scGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--blue)"/><stop offset=".55" style="stop-color:var(--pink)"/><stop offset="1" style="stop-color:var(--pink-hi)"/></linearGradient></defs><path fill="url(#scGrad)" d="M12 21.5c3.9 0 6.5-2.6 6.5-6.2 0-3.3-2.1-5.3-3.7-7.6-.4 1.8-1.3 2.8-2.7 3.3.4-2.9-.9-5.7-3.2-7.5.2 2.8-1.4 4.7-2.8 7C5 12.2 5.5 13.6 5.5 15.3c0 3.6 2.6 6.2 6.5 6.2z"/></svg></div>
     <div class="sc-num" id="scNum">0</div>
     <div class="sc-lbl">day streak</div>
     <p class="sc-msg" id="scMsg"></p>
@@ -1144,6 +1291,7 @@ select.txt{appearance:none;-webkit-appearance:none;background-image:linear-gradi
     <button class="btn btn-pink sc-go" data-action="streakDone">Continue</button>
   </div>
 </section>
+<section class="arc-rv" id="arcReveal" role="dialog" aria-modal="true" aria-label="Winter Arc reveal"><div class="arc-rv-in" id="arcRevealIn"></div></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1266,7 +1414,11 @@ const SPECIAL_CARDS = [
    effects:[{fx:"lavaflow", color:"#FF5A12", hot:"#FFC04A", thin:1}, {fx:"motes", shape:"spark", color:"#FF8A3A", count:14, dir:"up", size:1.3, alpha:1, glow:1}]},
   {id:"stormsurge", name:"Storm Surge", banner:"NEW PERSONAL BEST", when:"Beat your longest streak (5+ days)", family:"storm", shape:"wave", material:"surge", border:"foam", idle:"none",
    colors:{base:["#1C4E6E","#0B2438","#020A12"], frame:["#D8F4FF","#2A6A94"], ink:"#F0FAFF", accent:"#9FE6FF", flare:"#7FE0FF"},
-   effects:[{fx:"waves", color:"#BFEFFF"}, {fx:"bolts", color:"#FFFFFF", glow:"#9FE6FF", strike:1}, {fx:"motes", shape:"dot", color:"#DFF8FF", count:10, dir:"up", size:1.2, alpha:.6}]}
+   effects:[{fx:"waves", color:"#BFEFFF"}, {fx:"bolts", color:"#FFFFFF", glow:"#9FE6FF", strike:1}, {fx:"motes", shape:"dot", color:"#DFF8FF", count:10, dir:"up", size:1.2, alpha:.6}]},
+  /* Winter Arc: only earnable while an arc is running (see WINTER ARC below) */
+  {id:"winterarc", name:"Winter Arc", banner:"WINTER ARC", when:"Hit your Winter Arc non-negotiables on 80% of arc days. Only during an arc.", family:"ice", shape:"rime", material:"rime", border:"rime", idle:"none",
+   colors:{base:["#1C4A70","#0A1B2E","#02060C"], frame:["#EAF9FF","#3D7FB3"], ink:"#F2FBFF", accent:"#8EE3FF", flare:"#BFEFFF"},
+   effects:[{fx:"motes", shape:"snow", color:"#FFFFFF", count:16, dir:"down", size:1.5, alpha:.85}, {fx:"starglint", color:"#FFFFFF", rays:6, size:22}, {fx:"edgeglints", colors:["#8EE3FF", "#FFFFFF"], count:4}]}
 ];
 /* ======================= END OF CARD TIER CONFIG ======================= */
 
@@ -1365,7 +1517,8 @@ function defaults(){
     cards: {unlocked: {}, opened: {}, equipped: "wood", count: {}, seen: null},
     streakGoal: 20,
     goalLog: [{from: "0000-01-01", goal: 20, rest: 10}],
-    days: {}, reflections: {}, goals: [], rewards: presetRewards(), collapsed: {}, banners: []
+    days: {}, reflections: {}, goals: [], rewards: presetRewards(), collapsed: {}, banners: [],
+    arc: null, arcs: []
   };
 }
 function presetRewards(){ return [7, 14, 30, 60, 100].map(d => ({id: uid(), days: d, name: "", earnedAt: null})); }
@@ -1417,6 +1570,9 @@ function normalize(d){
     let e = out.goalLog[0]; out.goalLog.forEach(x => { if (x.from <= k) e = x; });
     r.goal = r.rest ? e.rest : e.goal;
   });
+  /* Winter Arc */
+  if (!out.arc || typeof out.arc !== "object" || !out.arc.start || !out.arc.end || !Array.isArray(out.arc.tasks) || !out.arc.snap) out.arc = null;
+  if (!Array.isArray(out.arcs)) out.arcs = [];
   out.savedAt = Number(out.savedAt) || 0;
   return out;
 }
@@ -1771,7 +1927,8 @@ const CARD_SHAPES = {
   tech:{poly:"0 4%,6% 0,40% 0,44% 2%,56% 2%,60% 0,94% 0,100% 4%,100% 60%,98% 64%,98% 80%,100% 84%,100% 96%,96% 100%,4% 100%,0 96%,0 84%,2% 80%,2% 64%,0 60%"},
   sun:{poly:"10% 3%,30% 0,50% 1.5%,70% 0,90% 3%,97% 10%,100% 30%,98.5% 50%,100% 70%,97% 90%,90% 97%,70% 100%,50% 98.5%,30% 100%,10% 97%,3% 90%,0 70%,1.5% 50%,0 30%,3% 10%"},
   ringed:{round:"9% / 6.3%"},
-  halo:{round:"50% 50% 7% 7% / 15% 15% 5% 5%"}
+  halo:{round:"50% 50% 7% 7% / 15% 15% 5% 5%"},
+  rime:{poly:"0 6%,7% 0,40% 0,50% 2.6%,60% 0,93% 0,100% 6%,100% 94%,93% 100%,60% 100%,50% 97.4%,40% 100%,7% 100%,0 94%"}
 };
 const shapeCSS = s => { const d = CARD_SHAPES[s] || CARD_SHAPES.shield; return d.poly ? "clip-path:polygon(" + d.poly + ");-webkit-clip-path:polygon(" + d.poly + ")" : "border-radius:" + d.round; };
 
@@ -1860,6 +2017,9 @@ const MATERIALS = {
   ceramic: t => { const c = t.colors.base; return [cracksSVG("kintsugi", t.crackColor, 6, 1.8), "radial-gradient(60% 30% at 30% 15%," + hexA("#FFFFFF", .12) + "," + hexA("#FFFFFF", 0) + ")",
     noise({bf:"1.2", oct:2, seed:19, m:"0 0 0 0 .3  0 0 0 0 .3  0 0 0 0 .3  .4 0 0 0 -.1"}), "linear-gradient(160deg," + c[0] + "," + c[1] + " 55%," + c[2] + ")"].join(","); },
   volcanic: t => MATERIALS.obsidian(t),
+  rime: t => { const c = t.colors.base; return [svgUrl('<g stroke="#DFF6FF" stroke-opacity=".45" fill="none" stroke-width=".8">' + crackPaths("rime", 5).map(p => '<path d="' + pathD(p) + '"/>').join("") + '</g>'),
+    facets("lowpoly", ["#5FB8E8", c[2], "#1C4A70"], "rime"), "radial-gradient(80% 42% at 50% 0%," + hexA("#BFEFFF", .4) + "," + hexA("#BFEFFF", 0) + ")",
+    "linear-gradient(170deg," + c[0] + "," + c[1] + " 55%," + c[2] + ")"].join(","); },
   surge: t => { const c = t.colors.base; return [noise({bf:"0.012 0.02", oct:4, seed:23, m:"0 0 0 0 .5  0 0 0 0 .6  0 0 0 0 .7  1.2 0 0 0 -.55"}), "linear-gradient(180deg,#0A1622 0%," + c[1] + " 40%," + c[0] + " 62%," + c[2] + ")"].join(","); }
 };
 /* Extra overlay layers a few materials need (patina, holo foil, iridescence, frost, prismatic fire) */
@@ -1910,6 +2070,8 @@ const ORNAMENTS = {
   circuit: t => '<g fill="none" stroke="' + t.colors.accent + '" stroke-opacity=".55" stroke-width="1"><path d="M8 60 H30 L40 70 V120 M242 60 H220 L210 70 V120 M8 300 H30 L40 290 V250 M242 300 H220 L210 290 V250 M90 8 V20 H160 V8 M90 352 V340 H160 V352"/></g><g fill="' + t.colors.accent + '"><circle cx="40" cy="120" r="2.4"/><circle cx="210" cy="120" r="2.4"/><circle cx="40" cy="250" r="2.4"/><circle cx="210" cy="250" r="2.4"/></g>',
   corona: t => { let s = ""; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283, x1 = 125 + Math.cos(a) * 150, y1 = 180 + Math.sin(a) * 210, x2 = 125 + Math.cos(a) * 190, y2 = 180 + Math.sin(a) * 260; s += '<line x1="' + x1.toFixed(0) + '" y1="' + y1.toFixed(0) + '" x2="' + x2.toFixed(0) + '" y2="' + y2.toFixed(0) + '"/>'; } return '<g stroke="#FFFFFF" stroke-opacity=".5" stroke-width="2.2">' + s + '</g>'; },
   horizon: () => '<ellipse cx="125" cy="144" rx="92" ry="44" fill="none" stroke="url(#hz)" stroke-width="2.4"/><defs><linearGradient id="hz"><stop offset="0" stop-color="#FF4FA3"/><stop offset="1" stop-color="#4F7BFF"/></linearGradient></defs>',
+  rime: t => '<path d="M14 26 L26 12 H96 L125 19 L154 12 H224 L236 26 V334 L224 348 H154 L125 341 L96 348 H26 L14 334 Z" fill="none" stroke="' + t.colors.frame[0] + '" stroke-opacity=".7" stroke-width="1"/>' +
+    '<path d="M20 30 L30 18 H98 L125 25 L152 18 H220 L230 30 V330 L220 342 H152 L125 335 L98 342 H30 L20 330 Z" fill="none" stroke="' + t.colors.accent + '" stroke-opacity=".35" stroke-width=".6"/>',
   halo: t => '<circle cx="125" cy="-40" r="150" fill="none" stroke="' + t.colors.accent + '" stroke-opacity=".55" stroke-width="1.2"/><circle cx="125" cy="-40" r="158" fill="none" stroke="' + t.colors.accent + '" stroke-opacity=".3" stroke-width=".7"/><rect x="10" y="10" width="230" height="340" rx="10" fill="none" stroke="' + t.colors.accent + '" stroke-opacity=".5" stroke-width=".8"/>'
 };
 
@@ -2188,9 +2350,214 @@ function checkCards(){
   if (perfect && (!C.volc || daysBetween(C.volc, end) >= 7)) { C.volc = end; earn("volcanic"); }
   /* Storm Surge: this streak passes your previous best (5+ days) */
   if (run && C.storm !== run.start) { const pb = bestBefore(run.start); if (pb >= 5 && run.len > pb) { C.storm = run.start; earn("stormsurge"); } }
+  checkArcCard();
   if (!C.equipped || !C.opened[C.equipped]) C.equipped = ALL_CARDS().filter(t => C.opened[t.id]).map(t => t.id).pop() || "wood";
 }
 function nextTier(){ const C = S.cards; return CARD_TIERS.find(t => !C.unlocked[t.id]) || null; }
+
+/* =====================================================================
+   WINTER ARC  (a season inside the app)
+   S.arc = {id, start, end, tasks, snap, cardAt, closed, revealed, final}
+     snap    your card and ratings on Day 1, frozen
+     final   the same, taken the moment you open the reveal
+     tasks   the non-negotiables (task ids)
+   The Winter Arc card unlocks when every non-negotiable is checked on
+   ARC_PCT of the arc's days. Freezes, vacations, and rest days where a
+   non-negotiable is hidden are skipped, so they never count against you.
+   The card can only be earned while the arc is open (plus the usual
+   3-day backfill after the last day). Miss it and it waits for next winter.
+   The frost theme is on from the first day to the last.
+   ===================================================================== */
+const ARC_PCT = 0.8, ARC_MAX_TASKS = 5, ARC_MIN_DAYS = 14;
+const arcLen = a => daysBetween(a.start, a.end) + 1;
+const arcStop = a => a.closed && a.closed < a.end ? a.closed : a.end;
+const arcOver = (a = S.arc) => !!a && (!!a.closed || dkey() > a.end);
+const arcOn = () => !!S.arc && !arcOver() && dkey() >= S.arc.start;
+const arcRevealReady = (a = S.arc) => !!a && (!!a.closed || dkey() >= a.end);
+const winterCard = () => SPECIAL_CARDS.find(x => x.id === "winterarc");
+function arcSnap(){
+  const r = cardRatings();
+  return {date: dkey(), tier: S.cards.equipped, ovr: r.ovr, list: r.list.map(x => ({k: x.k, name: x.name, v: x.v})), tests: {sprint: S.tests.sprint || null, juggle: S.tests.juggle || null}};
+}
+/* One day of the arc: hit, skip, miss, open (today, not done yet) or future */
+function arcDayState(k){
+  const a = S.arc, t = dkey();
+  if (k > t || k > arcStop(a)) return "future";
+  const st = rwDay({tasks: a.tasks}, k);
+  return st === "miss" && k === t ? "open" : st;
+}
+function arcStats(){
+  const a = S.arc, t = dkey(), len = arcLen(a), stop = arcStop(a);
+  let hit = 0, skip = 0, miss = 0, open = false;
+  for (let k = a.start, g = 0; k <= stop && k <= t && g++ < 800; k = addDays(k, 1)) {
+    const st = arcDayState(k);
+    if (st === "hit") hit++; else if (st === "skip") skip++; else if (st === "open") open = true; else miss++;
+  }
+  const need = Math.max(1, Math.ceil(ARC_PCT * (len - skip)));
+  let left = 0;
+  if (!arcOver(a)) { const from = t < a.start ? a.start : open ? t : addDays(t, 1); left = from <= a.end ? daysBetween(from, a.end) + 1 : 0; }
+  const day = Math.max(1, Math.min(len, daysBetween(a.start, t) + 1));
+  return {hit, skip, miss, need, left, day, len, spare: Math.max(0, len - skip - need - miss), reach: hit + left >= need, daysLeft: arcOver(a) ? 0 : Math.max(0, daysBetween(t, a.end) + 1)};
+}
+/* Runs inside checkCards, so it fires every time a box gets checked */
+function checkArcCard(){
+  const a = S.arc;
+  if (!a || a.cardAt || a.closed || dkey() < a.start || dkey() > addDays(a.end, BACKFILL_DAYS)) return;
+  const s = arcStats(); if (s.hit < s.need) return;
+  a.cardAt = dkey(); S.cards.count.winterarc = (S.cards.count.winterarc || 0) + 1;
+  unlockCard(winterCard(), true);
+}
+
+/* ---- Frost: thin ice crystals growing in from a corner, drawn once ---- */
+function frostSVG(){
+  /* Fern-like ice: a few long spines from the edges, side branches at 60 degrees, small twigs only on the big ones */
+  const R = seeded("rime"), seg = [[], [], []];
+  const line = (d, x, y, a, len) => { const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len; seg[d].push("M" + x.toFixed(1) + " " + y.toFixed(1) + "L" + ex.toFixed(1) + " " + ey.toFixed(1)); return [ex, ey]; };
+  const spine = (x, y, a, len) => {
+    line(0, x, y, a, len);
+    const n = Math.max(2, Math.round(len / 14));
+    for (let i = 1; i <= n; i++) {
+      const f = i / (n + 1), px = x + Math.cos(a) * len * f, py = y + Math.sin(a) * len * f, bl = len * (1 - f) * .38;
+      [-1, 1].forEach(sd => {
+        const ba = a + sd * .72, b = bl * (.85 + R() * .3);
+        line(1, px, py, ba, b);
+        if (b > 22) for (let j = 1; j <= 2; j++) { const q = j / 3, tx = px + Math.cos(ba) * b * q, ty = py + Math.sin(ba) * b * q; line(2, tx, ty, ba - sd * .72, b * (1 - q) * .4); }
+      });
+    }
+  };
+  [[0.05, 120, .35], [0.22, 86, .2], [0.4, 58, .12], [0.6, 34, .05], [0.8, 18, 0]].forEach(([u, L, tilt]) => spine(u * 250, 0, Math.PI / 2 - tilt + (R() - .5) * .25, L * (.9 + R() * .2)));
+  [[0.16, 96, .45], [0.42, 58, .25], [0.68, 30, .1]].forEach(([u, L, tilt]) => spine(0, u * 200, tilt + (R() - .5) * .25, L * (.9 + R() * .2)));
+  const g = (p, w, o) => '<path d="' + p.join("") + '" stroke="#E9F9FF" stroke-width="' + w + '" stroke-opacity="' + o + '" fill="none" stroke-linecap="round"/>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 200" preserveAspectRatio="none">' + g(seg[0], 1.1, .7) + g(seg[1], .75, .5) + g(seg[2], .5, .32) + '</svg>';
+  return "url('data:image/svg+xml;utf8," + encodeURIComponent(svg).replace(/'/g, "%27") + "')";
+}
+let frostReady = false;
+function applyArcTheme(){
+  const root = document.documentElement, on = arcOn();
+  if (!frostReady) { root.style.setProperty("--frost-img", frostSVG()); frostReady = true; }
+  if (root.classList.contains("arc") === on) return;
+  root.classList.toggle("arc", on);
+  try { Dawn.sprites[2] = Dawn.sprite(on ? "200,238,255" : "255,92,176"); } catch (e) {}
+}
+
+/* ---- Today strip ---- */
+function arcStripHTML(){
+  const a = S.arc; if (!a || dkey() < a.start || a.revealed) return "";
+  if (arcRevealReady(a)) return '<button class="arc-strip" id="arcStrip" data-action="openArc"><span class="arc-strip-ic">' + ic("snow") + '</span><span class="arc-strip-m"><div class="arc-k">' + (a.closed || dkey() > a.end ? "Winter Arc complete" : "Winter Arc, last day") + '</div>' +
+    '<div class="arc-strip-n">Your reveal is ready</div></span><span class="arc-strip-r"><b>' + ic("fwd") + '</b></span></button>';
+  const s = arcStats(), msg = a.cardAt ? "Winter Arc card earned" : !s.reach ? "Card out of reach. Finish it anyway." : s.spare === 0 ? "No misses left for the card" : s.spare + (s.spare === 1 ? " miss" : " misses") + " left for the card";
+  return '<button class="arc-strip" id="arcStrip" data-action="openArc"><span class="arc-strip-ic">' + ic("snow") + '</span><span class="arc-strip-m">' +
+    '<div class="arc-k">Winter Arc &middot; Day ' + s.day + ' of ' + s.len + '</div><div class="arc-strip-n">' + msg + '</div>' +
+    '<div class="arc-bar"><i style="width:' + Math.round(s.day / s.len * 100) + '%"></i></div></span>' +
+    '<span class="arc-strip-r' + (a.cardAt ? " got" : "") + '"><b>' + (a.cardAt ? ic("check") : s.hit + '<span style="color:var(--text3);font-size:14px">/' + s.need + '</span>') + '</b><small>card</small></span></button>';
+}
+function arcLinkHTML(){
+  const a = S.arc, t = dkey();
+  const sub = !a ? "Start a season with a Day 1 card and a reveal" : arcRevealReady(a) ? (a.revealed ? "Revealed " + fmtShort(a.revealed) : "Your reveal is ready") : t < a.start ? "Starts " + fmtShort(a.start) : "Day " + arcStats().day + " of " + arcLen(a);
+  return '<button class="bx-link" data-action="openArc" style="margin-top:10px"><span><b>Winter Arc</b><small>' + esc(sub) + '</small></span>' + ic("chev") + '</button>';
+}
+
+/* ---- Rating table: Day 1 next to the reveal ---- */
+function arcCmpHTML(a, b, live){
+  const dash = v => v === null || v === undefined ? "&ndash;" : v;
+  const row = (name, x, y, cls) => {
+    const d = x === null || y === null || x === undefined || y === undefined ? null : y - x;
+    const dc = d === null ? "flat" : d > 0 ? "up" : d < 0 ? "down" : "flat", dt = d === null ? "&ndash;" : d > 0 ? "+" + d : d < 0 ? "&minus;" + (-d) : "0";
+    return '<div class="arc-cmp-row' + (cls ? " " + cls : "") + '"><span>' + name + '</span><b>' + dash(x) + '</b><b' + (live && y !== null && x !== null ? ' data-from="' + x + '" data-to="' + y + '"' : "") + '>' + dash(live && x !== null && y !== null ? x : y) + '</b><em class="' + dc + '">' + dt + '</em></div>';
+  };
+  return '<div class="arc-cmp"><div class="arc-cmp-row h"><span>Rating</span><b>Day 1</b><b>After</b><em>Change</em></div>' +
+    row("Overall", a.ovr, b.ovr, "ovr") + a.list.map((x, i) => row(x.name, x.v, (b.list[i] || {}).v)).join("") + '</div>';
+}
+const snapCardHTML = sn => tierCardHTML(tierById(sn.tier), {ratings: {ovr: sn.ovr, list: sn.list}});
+
+/* ---- Arc page ---- */
+function arcStartHTML(){
+  const past = (S.arcs || []).slice(-1)[0], t = S.tests;
+  return '<section class="arc-start"><div class="arc-k" style="color:#8EE3FF">Season mode</div><h2>Winter Arc</h2>' +
+    '<p>Pick an end date and up to five non-negotiables. Ascend freezes your card as <span class="k">Day 1</span>, turns cold for the whole arc, and puts it next to the new you on the last day. ' +
+    'Hit every non-negotiable on 80% of the days and the <span class="k">Winter Arc card</span> is yours. Miss the window and it waits a year.</p>' +
+    '<button class="btn" data-action="arcSetup">Set up your arc</button></section>' +
+    '<div class="arc-sec">Before you start</div><div class="arc-panel"><div style="font-size:15px;line-height:1.5;color:var(--text2)">Day 1 uses your test results as they are right now: ' +
+      (t.sprint ? "30m sprint " + t.sprint + "s" : "no sprint time") + ", " + (t.juggle ? "juggling record " + t.juggle : "no juggling record") + '. If those are old, update them first so the comparison is honest.</div>' +
+      '<button class="btn btn-secondary" data-action="editTests" style="margin-top:14px">' + ic("pen") + 'Update test results</button></div>' +
+    (past && past.final ? '<div class="arc-sec">Last arc</div><div class="arc-panel">' + fmtShort(past.start) + ' to ' + fmtShort(arcStop(past)) + (past.cardAt ? ", card earned" : "") + arcCmpHTML(past.snap, past.final) + '</div>' : "");
+}
+function arcGridHTML(a){
+  const pad = parseKey(a.start).getDay(), t = dkey(); let cells = "";
+  for (let i = 0; i < pad; i++) cells += '<i class="pad"></i>';
+  for (let k = a.start, g = 0; k <= a.end && g++ < 800; k = addDays(k, 1)) {
+    const st = arcDayState(k);
+    cells += '<i class="' + (st === "hit" || st === "skip" || st === "miss" ? st : "") + (k === t && !arcOver(a) ? " now" : "") + '" title="' + fmtShort(k) + '"></i>';
+  }
+  return '<div class="arc-grid">' + cells + '</div><div class="arc-legend"><span><i style="background:var(--pink)"></i>All done</span><span><i style="background:rgba(var(--pink-rgb),.22)"></i>Skipped</span><span><i style="background:rgba(255,90,82,.42)"></i>Missed</span></div>';
+}
+function renderArc(){
+  const a = S.arc, back = '<div class="view"><button class="back" data-action="tab" data-v="today">' + ic("back") + 'Today</button>';
+  if (!a) return back + arcStartHTML() + '</div>';
+  const s = arcStats(), over = arcOver(a), ready = arcRevealReady(a), t = dkey(), wc = winterCard();
+  const tasks = a.tasks.map(taskById).filter(Boolean), r = S.days[t] || {}, got = new Set((r.checked || []).concat(r.bonus || []));
+  let h = back + '<section class="arc-hero"><div class="arc-top"><div class="arc-k">Winter Arc</div><div class="arc-dates">' + fmtShort(a.start) + ' &ndash; ' + fmtShort(a.end) + '</div></div>' +
+    '<div class="arc-big"><div><div class="arc-num">' + (over ? s.len : t < a.start ? daysBetween(t, a.start) : s.daysLeft) + '</div><div class="arc-num-l">' + (over ? "days, done" : t < a.start ? "days until it starts" : s.daysLeft === 1 ? "day left" : "days left") + '</div></div>' +
+    '<div class="arc-side"><b>' + (over ? (a.closed ? "Ended" : "Done") : "Day " + s.day) + '</b><span>of ' + s.len + '</span></div></div>' + arcGridHTML(a) + '</section>';
+  /* The card */
+  const note = a.cardAt ? '<div class="arc-note good">Earned ' + fmtShort(a.cardAt) + '. It&rsquo;s in your collection.</div>' :
+    over ? '<div class="arc-note warn">The window closed. The card comes back next winter.</div>' :
+    !s.reach ? '<div class="arc-note warn">Out of reach this arc. Finish it anyway, the reveal still counts.</div>' :
+    '<div class="arc-note">' + (s.spare === 0 ? "No misses left. Every day from here counts." : "You can miss " + s.spare + (s.spare === 1 ? " more day." : " more days.")) + '</div>';
+  h += '<div class="arc-sec">Winter Arc card<small>80% of arc days</small></div><div class="arc-panel"><div class="arc-card-row">' +
+    (a.cardAt ? tierCardHTML(wc) : lockedCardHTML("Winter Arc", a.cardAt ? "" : "Locked")) +
+    '<div><div class="arc-prog">' + Math.min(s.hit, s.need) + '<span> / ' + s.need + '</span></div><div class="arc-prog-l">days with every non-negotiable</div>' + note + '</div></div></div>';
+  /* Non-negotiables */
+  if (!over) h += '<div class="arc-sec">Non-negotiables<small>Today</small></div><div class="arc-panel">' +
+    (tasks.length ? tasks.map(x => '<div class="arc-nn' + (got.has(x.id) ? " on" : "") + '"><i>' + ic("check") + '</i><span>' + esc(x.name) + '</span></div>').join("") : '<p class="empty" style="margin:0">These tasks were deleted. Edit the arc to pick new ones.</p>') + '</div>';
+  /* Day 1 vs the reveal */
+  const right = a.final ? snapCardHTML(a.final) : ready ? '<button class="tc-wrapbtn" data-action="arcReveal" style="display:block;width:100%">' + lockedCardHTML("Ready", "Tap to reveal") + '</button>' : lockedCardHTML("The reveal", "Unlocks " + fmtShort(a.end));
+  h += '<div class="arc-sec">Day 1 vs the reveal</div><div class="arc-duo"><div>' + snapCardHTML(a.snap) + '<div class="arc-duo-l">Day 1 &middot; ' + fmtShort(a.snap.date) + '</div></div>' +
+    '<div>' + right + '<div class="arc-duo-l' + (a.final ? " ice" : "") + '">' + (a.final ? "After &middot; " + fmtShort(a.final.date) : ready ? "Ready" : "Last day") + '</div></div></div>';
+  if (a.final) h += '<div class="arc-panel" style="margin-top:16px">' + arcCmpHTML(a.snap, a.final) + '</div>';
+  const stale = !S.tests.updatedAt || S.tests.updatedAt <= a.snap.date;
+  if (!a.final && s.daysLeft <= 7 && stale) h += '<div class="arc-panel" style="margin-top:16px"><div style="font-size:15px;line-height:1.5;color:var(--text2)">Retest your 30m sprint and juggling record before the reveal, or Pace and Touch will show your Day 1 numbers.</div>' +
+    '<button class="btn btn-secondary" data-action="editTests" style="margin-top:14px">' + ic("pen") + 'Update test results</button></div>';
+  h += '<div class="arc-acts">' + (ready && !a.final ? '<button class="btn btn-primary" data-action="arcReveal">See the reveal</button>' : "") +
+    (!over ? '<button class="btn btn-secondary" data-action="arcSetup">' + ic("pen") + 'Edit arc</button><button class="btn btn-text danger" data-action="arcEnd">End arc early</button>' :
+      a.final ? '<button class="btn btn-secondary" data-action="arcNew">Start a new arc</button>' : "") + '</div>';
+  return h + '</div>';
+}
+function arcSheet(){
+  const a = S.arc && !arcOver() ? S.arc : null, t = dkey(), start = a ? a.start : t;
+  const canDate = !a || daysBetween(a.start, t) < 7, picked = new Set(a ? a.tasks : []);
+  const groups = PHASES.map(p => [p.short, S.habits[p.id]]).concat([[partName("bonus", true), S.bonus]]).filter(g => g[1].length);
+  const list = groups.length ? groups.map(g => '<div class="rw-grp">' + esc(g[0]) + '</div>' + g[1].map(x =>
+      '<button class="choice rw-task arc-task' + (picked.has(x.id) ? " on" : "") + '" data-action="arcTask" data-v="' + x.id + '"><span class="box">' + ic("check") + '</span><span>' + esc(x.name) + '</span></button>').join("")).join("")
+    : '<p class="empty">You have no tasks yet. Add some in Settings first.</p>';
+  openSheet('<h2 class="sheet-title">' + (a ? "Edit Winter Arc" : "Start your Winter Arc") + '</h2>' +
+    '<label class="fl">Last day <span class="optional">' + (canDate ? (a ? "can change during the first week" : "12 weeks out by default") : "locked after the first week") + '</span>' +
+      '<input class="txt" id="arcEnd" type="date" min="' + addDays(start, ARC_MIN_DAYS - 1) + '" value="' + (a ? a.end : addDays(t, 83)) + '"' + (canDate ? "" : " disabled") + '></label>' +
+    '<div class="fl">Non-negotiables <span class="optional">up to ' + ARC_MAX_TASKS + ', every one, every day</span><div class="rw-tasks">' + list + '</div></div>' +
+    '<p class="empty" style="margin-top:-6px">Check all of them on 80% of the arc&rsquo;s days to earn the Winter Arc card. Freezes, vacations, and rest days never count against you.' + (a ? " Changing them regrades the whole arc." : " Day 1 locks in your card as it is right now.") + '</p>' +
+    '<div class="err" id="arcErr"></div>' +
+    '<div class="sheet-actions"><button class="btn btn-primary" data-action="saveArc">' + (a ? "Save changes" : "Start the arc") + '</button></div>');
+}
+/* ---- The reveal: Day 1 card, then the new one, then the numbers count up ---- */
+function arcRevealOpen(){
+  const a = S.arc, el = $("#arcReveal"), len = daysBetween(a.start, arcStop(a)) + 1;
+  $("#arcRevealIn").innerHTML = '<div class="arc-k">Winter Arc</div><h2>Day 1 vs Day ' + len + '</h2><div class="arc-rv-sub">' + fmtShort(a.start) + ' to ' + fmtShort(arcStop(a)) + '</div>' +
+    '<div class="arc-duo"><div class="arc-rv-card a">' + snapCardHTML(a.snap) + '<div class="arc-duo-l">Day 1</div></div><div class="arc-rv-card b">' + snapCardHTML(a.final) + '<div class="arc-duo-l ice">Day ' + len + '</div></div></div>' +
+    arcCmpHTML(a.snap, a.final, true) + '<button class="btn" data-action="arcRevealDone">Done</button>';
+  el.scrollTop = 0; el.classList.remove("go"); el.classList.add("show"); document.body.style.overflow = "hidden";
+  CardFX.mount(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("go")));
+  const calm = FXCALM();
+  setTimeout(() => {
+    Haptics.big();
+    const nums = [...el.querySelectorAll("[data-to]")], t0 = performance.now(), dur = calm ? 0 : 900;
+    const step = now => { const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - p, 3);
+      nums.forEach(n => { const f = +n.dataset.from, to = +n.dataset.to; n.textContent = Math.round(f + (to - f) * e); });
+      if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }, calm ? 0 : 1800);
+}
+function arcRevealClose(){ $("#arcReveal").classList.remove("show", "go"); document.body.style.overflow = ""; }
 
 /* ---------- Profile card (tap to flip for the rating breakdown) ---------- */
 function playerCardHTML(){
@@ -2413,7 +2780,7 @@ function weekSummary(){
   if (!wk.length) return "";
   const done = wk.filter(x => x.done).length, gs = wk.flatMap(x => x.goals), gh = gs.filter(g => g.done).length;
   const mix = STYPES.map(st => ({c: st.color, n: wk.filter(x => x.type === st.id).length})).filter(m => m.n);
-  return '<div class="pl-sum pl-in" style="--i:3"><div class="pl-big">' + ringSVG(done / wk.length, "url(#plGrad)", 96, 10).replace("<svg ", '<svg ').replace('aria-hidden="true">', 'aria-hidden="true"><defs><linearGradient id="plGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF1493"/><stop offset="1" stop-color="#2952E3"/></linearGradient></defs>') +
+  return '<div class="pl-sum pl-in" style="--i:3"><div class="pl-big">' + ringSVG(done / wk.length, "url(#plGrad)", 96, 10).replace("<svg ", '<svg ').replace('aria-hidden="true">', 'aria-hidden="true"><defs><linearGradient id="plGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--pink)"/><stop offset="1" style="stop-color:var(--blue)"/></linearGradient></defs>') +
       '<div class="pl-mid"><div><b>' + done + '/' + wk.length + '</b><small>this week</small></div></div></div>' +
     '<div class="pl-stats">' +
       '<div class="pl-st"><div class="pl-st-l">Goals hit<b>' + gh + '/' + gs.length + '</b></div><div class="pl-bar"><i style="width:' + (gs.length ? Math.round(gh / gs.length * 100) : 0) + '%;background:var(--pink)"></i></div></div>' +
@@ -2421,8 +2788,8 @@ function weekSummary(){
     '</div></div>';
 }
 function planEmptyArt(){
-  return '<svg viewBox="0 0 120 120" aria-hidden="true"><g class="pl-orbit"><circle cx="60" cy="60" r="52" fill="none" stroke="#2952E3" stroke-width="2" stroke-dasharray="4 8"/><circle cx="60" cy="8" r="4" fill="#FF1493"/></g>' +
-    '<ellipse class="pl-shadow" cx="60" cy="104" rx="20" ry="4" fill="#FF1493"/>' +
+  return '<svg viewBox="0 0 120 120" aria-hidden="true"><g class="pl-orbit"><circle cx="60" cy="60" r="52" fill="none" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="4 8"/><circle cx="60" cy="8" r="4" style="fill:var(--pink)"/></g>' +
+    '<ellipse class="pl-shadow" cx="60" cy="104" rx="20" ry="4" style="fill:var(--pink)"/>' +
     '<g class="pl-ball"><circle cx="60" cy="74" r="22" fill="#fff"/><path d="M60 63l9 6.5-3.4 10.5H54.4L51 69.5z" fill="#000"/><path d="M60 52v11M69 69.5l10.5-3.5M65.6 80l6 9M54.4 80l-6 9M51 69.5l-10.5-3.5" stroke="#000" stroke-width="2"/></g></svg>';
 }
 function vacationHTML(){
@@ -2717,7 +3084,7 @@ const Pack = {
 function renderTabs(){
   const tabs = [["today","Today","today"],["plan","Plan","plan"],["history","History","history"],["rewards","Rewards","gift"],["settings","Settings","sliders"]];
   const ready = S.banners.length > 0;
-  const cur = UI.tab === "profile" || UI.tab === "collection" ? "today" : UI.tab;
+  const cur = UI.tab === "profile" || UI.tab === "collection" || UI.tab === "arc" ? "today" : UI.tab;
   $("#tabs").innerHTML = tabs.map(([id, label, icon]) =>
     '<button class="tab' + (cur === id ? " on" : "") + '" data-action="tab" data-v="' + id + '" aria-current="' + (UI.tab === id ? "page" : "false") + '" style="position:relative">' +
     ic(icon) + (id === "rewards" && ready ? '<span class="dot" aria-hidden="true"></span>' : "") + '<span>' + label + '</span></button>'
@@ -2852,7 +3219,7 @@ function renderToday(){
     '<div id="banners">' + bannersInner() + '</div>' +
     (onVacation() ? '<div class="rest-card">' + ic("leaf") + '<div><b>On vacation</b><span>Your streak is paused until you\'re back</span></div></div>' : "") +
     (isRest() ? '<div class="rest-card">' + ic("leaf") + '<div><b>Rest day</b><span>' + S.restGoal + ' tasks makes a full day</span></div></div>' : "") +
-    scoreHTML() + goalsHTML() +
+    scoreHTML() + arcStripHTML() + goalsHTML() +
     '<div class="checklist">' + fixHTML() + PHASES.map(phaseHTML).join("") + bonusHTML() + '</div></div>';
 }
 function patchScore(){
@@ -2865,6 +3232,7 @@ function patchScore(){
   segData().forEach(g => { const el = $("#seg-" + g.id); if (el) el.style.width = (g.n ? Math.round(g.d / g.n * 100) : 0) + "%"; });
   $("#streakBox").classList.toggle("live", st > 0);
   const fc = $("#freezeChip"); if (fc) fc.outerHTML = freezeChip();
+  const as = $("#arcStrip"); if (as) as.outerHTML = arcStripHTML();
   PHASES.forEach(p => {
     const list = todayHabits(p.id), done = list.filter(h => r.checked.includes(h.id)).length;
     const c = $("#cnt-" + p.id); if (c) { c.firstChild.textContent = done + "/" + list.length; c.classList.toggle("full", !!list.length && done === list.length); }
@@ -3054,7 +3422,7 @@ function renderProfile(){
   ];
   const chips = [p.position, p.club, p.number ? "#" + p.number : "", p.foot ? (p.foot === "Both" ? "Both feet" : p.foot + " foot") : ""];
   return '<div class="view"><button class="back" data-action="tab" data-v="today">' + ic("back") + 'Today</button>' +
-    '<div style="margin-top:12px">' + playerCardHTML() + '</div>' + collectionHTML() +
+    '<div style="margin-top:12px">' + playerCardHTML() + '</div>' + collectionHTML() + arcLinkHTML() +
     '<section class="prof" style="margin-top:28px">' +
       '<button class="photo-pick" data-action="pickPhoto" data-t="profile" aria-label="Change photo">' + avatarHTML("xl") + '</button>' +
       '<button class="photo-link" data-action="pickPhoto" data-t="profile">' + (p.photo ? "Change photo" : "Add photo") + '</button>' +
@@ -3150,7 +3518,7 @@ function renderSettings(){
   h += '<div class="pl-hero st-hero" style="--tc:var(--pink)"><div class="st-hero-in"><div class="se-hero-glow" aria-hidden="true"></div><div class="se-hero-art" aria-hidden="true">' + ic("flame") + '</div>' +
     '<div class="st-hero-l">Your streak rules</div>' +
     '<div class="st-goals">' +
-      '<div class="st-goal"><div class="st-big">' + ringSVG(1, "url(#stGrad)", 92, 9).replace('aria-hidden="true">', 'aria-hidden="true"><defs><linearGradient id="stGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF1493"/><stop offset="1" stop-color="#2952E3"/></linearGradient></defs>') +
+      '<div class="st-goal"><div class="st-big">' + ringSVG(1, "url(#stGrad)", 92, 9).replace('aria-hidden="true">', 'aria-hidden="true"><defs><linearGradient id="stGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--pink)"/><stop offset="1" style="stop-color:var(--blue)"/></linearGradient></defs>') +
         '<b>' + S.streakGoal + '</b></div><span>Tasks a day</span><div class="stepper">' +
         '<button class="icon-btn" data-action="streakGoal" data-dir="-1" aria-label="Lower target">' + ic("minus") + '</button>' +
         '<button class="icon-btn" data-action="streakGoal" data-dir="1" aria-label="Raise target">' + ic("plus") + '</button></div></div>' +
@@ -3161,6 +3529,11 @@ function renderSettings(){
     '<div class="st-freeze"><span>Freezes</span><div class="st-snow">' + [0, 1, 2, 3, 4].map(n => '<i class="' + (n < fr ? "on" : "") + '" style="--i:' + n + '">' + ic("snow") + '</i>').join("") + '</div></div>' +
     '<p class="st-note">Bonuses count. Must-do tasks have to be checked. A new freeze every 7 streak days, up to 5.</p>' +
   '</div></div>';
+  {
+    const a = S.arc, st = !a ? "Not running" : arcRevealReady(a) ? (a.revealed ? "Finished " + fmtShort(arcStop(a)) : "Done. Reveal is ready.") : dkey() < a.start ? "Starts " + fmtShort(a.start) : "Day " + arcStats().day + " of " + arcLen(a) + ", ends " + fmtShort(a.end);
+    h += '<section class="set-card" style="--pc:#8EE3FF">' + setTitle("Winter Arc", "snow", "#8EE3FF") +
+      '<div class="set-row"><span style="flex:1;font-size:16px;color:var(--text2)">' + esc(st) + '</span><button class="small-btn blue" data-action="openArc" style="margin-right:10px">' + (a ? "Open" : "Set up") + '</button></div></section>';
+  }
   h += '<section class="set-card" style="--pc:var(--pink)">' + setTitle("Names", "pen", "var(--pink)") +
     PHASES.map(p => '<div class="set-row"><span class="st-dot" style="background:' + p.color + '"></span><input class="set-input" data-pname="' + p.id + '" value="' + esc((S.names || {})[p.id] || "") + '" placeholder="' + esc(PART_DEFAULTS[p.id][0]) + '" maxlength="30" aria-label="Name for ' + esc(PART_DEFAULTS[p.id][0]) + '"></div>').join("") +
     '<div class="set-row"><span class="st-dot" style="background:var(--pink)"></span><input class="set-input" data-pname="bonus" value="' + esc((S.names || {}).bonus || "") + '" placeholder="Bonuses" maxlength="30" aria-label="Name for Bonuses"></div></section>';
@@ -3195,7 +3568,7 @@ function renderSettings(){
     'Saved on this phone only. Export a backup now and then.</p>' +
     '<div class="data-btns"><button class="btn btn-secondary" data-action="backup">Export my data</button>' +
     '<button class="btn btn-secondary" data-action="restore">Import data</button></div></section>' +
-    '<div class="about"><button data-action="versionTap" aria-label="Version">Ascend v1.3</button></div></div>';
+    '<div class="about"><button data-action="versionTap" aria-label="Version">Ascend v1.6</button></div></div>';
   return h;
 }
 
@@ -3203,12 +3576,14 @@ function renderSettings(){
 function render(keepScroll){
   const y = window.scrollY;
   const m = $("#main");
+  applyArcTheme();
   if (UI.tab === "today") m.innerHTML = renderToday();
   else if (UI.tab === "history") m.innerHTML = renderHistory();
   else if (UI.tab === "plan") m.innerHTML = renderPlan();
   else if (UI.tab === "rewards") m.innerHTML = renderRewards();
   else if (UI.tab === "profile") m.innerHTML = renderProfile();
   else if (UI.tab === "collection") m.innerHTML = renderCollection();
+  else if (UI.tab === "arc") m.innerHTML = renderArc();
   else m.innerHTML = renderSettings();
   CardFX.mount(m);
   if (keepScroll) { window.scrollTo(0, y); const v = m.querySelector(".view"); if (v) { v.style.animation = "none"; v.classList.add("still"); } }
@@ -3660,7 +4035,7 @@ const Celebrate = {
     const cv = $("#scFx"), c = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = cv.width = innerWidth * dpr, h = cv.height = innerHeight * dpr;
     const box = $("#scNum").getBoundingClientRect(), ox = (box.left + box.width / 2) * dpr, oy = (box.top + box.height / 2) * dpr;
-    const cols = ["#FF1493", "#2952E3", "#7390FF", "#FFFFFF", "#FF5AB4"];
+    const cols = document.documentElement.classList.contains("arc") ? ["#8EE3FF", "#2F5BEA", "#A3BCFF", "#FFFFFF", "#D8F5FF"] : ["#FF1493", "#2952E3", "#7390FF", "#FFFFFF", "#FF5AB4"];
     const ps = Array.from({length: 140}, () => {
       const a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 10) * dpr;
       return {x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6 * dpr, r: (3 + Math.random() * 4) * dpr, c: cols[Math.floor(Math.random() * cols.length)], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 1};
@@ -4028,6 +4403,41 @@ document.addEventListener("click", async e => {
       }
       return;
     }
+    /* Winter Arc */
+    case "openArc": UI.tab = "arc"; window.scrollTo(0, 0); render(); return;
+    case "arcSetup": arcSheet(); return;
+    case "arcTask": {
+      if (!el.classList.contains("on") && document.querySelectorAll(".arc-task.on").length >= ARC_MAX_TASKS) { $("#arcErr").textContent = "Five max. Pick the ones that actually matter."; return; }
+      el.classList.toggle("on"); $("#arcErr").textContent = ""; return;
+    }
+    case "saveArc": {
+      const err = $("#arcErr"), tasks = [...document.querySelectorAll(".arc-task.on")].map(b => b.dataset.v), endIn = $("#arcEnd"), end = endIn.value;
+      const a = S.arc && !arcOver() ? S.arc : null, start = a ? a.start : dkey();
+      if (!tasks.length) { err.textContent = "Pick at least one non-negotiable."; return; }
+      if (!endIn.disabled && !(end && daysBetween(start, end) >= ARC_MIN_DAYS - 1)) { err.textContent = "Make it at least two weeks."; return; }
+      if (a) { a.tasks = tasks; if (!endIn.disabled) a.end = end; toast("Arc updated"); }
+      else {
+        if (S.arc) S.arcs.push(S.arc);
+        S.arc = {id: uid(), start, end, tasks, snap: arcSnap(), cardAt: null, closed: null, revealed: null, final: null};
+        Haptics.big(); toast("Winter Arc started. Day 1 is locked in.");
+      }
+      evalRewards(); closeSheet(); UI.tab = "arc"; window.scrollTo(0, 0); render(); return;
+    }
+    case "arcEnd":
+      openSheet('<h2 class="sheet-title">End the arc early?</h2><p class="empty" style="margin-top:-6px">The card window closes today and the reveal unlocks now. You can&rsquo;t reopen this arc.</p>' +
+        '<div class="sheet-actions"><button class="btn btn-primary" data-action="arcEndYes" style="background:var(--danger)">End arc</button><button class="btn btn-text" data-action="closeSheet">Keep going</button></div>');
+      return;
+    case "arcEndYes":
+      if (S.arc) S.arc.closed = dkey() < S.arc.start ? S.arc.start : dkey();
+      closeSheet(); render(true); toast("Arc ended"); return;
+    case "arcReveal":
+      if (!S.arc || !arcRevealReady()) return;
+      if (!S.arc.final) { S.arc.final = arcSnap(); S.arc.revealed = dkey(); UI.dirty = true; save(); }
+      arcRevealOpen(); return;
+    case "arcRevealDone": arcRevealClose(); render(true); return;
+    case "arcNew":
+      if (S.arc) { S.arcs.push(S.arc); S.arc = null; }
+      save(); render(true); arcSheet(); return;
     case "equipCard":
       S.cards.equipped = el.dataset.v; UI.cardFlip = false; UI.dirty = true; save(); render(true); toast("Card in use"); return;
     case "openBinder": UI.tab = "collection"; window.scrollTo(0, 0); render(); return;
@@ -4349,8 +4759,8 @@ const Sound = {
 
 /* ---------- Dawn ---------- */
 const RING = [
-  {id:"morning", r:104, color:"#2952E3", track:"rgba(41,82,227,.26)"},
-  {id:"school",  r:80,  color:"#FF1493", track:"rgba(255,20,147,.24)"},
+  {id:"morning", r:104, color:"var(--blue)", track:"rgba(var(--blue-rgb),.26)"},
+  {id:"school",  r:80,  color:"var(--pink)", track:"rgba(var(--pink-rgb),.24)"},
   {id:"post",    r:56,  color:"#FFFFFF", track:"rgba(255,255,255,.14)"}
 ];
 const circ = r => 2 * Math.PI * r;
