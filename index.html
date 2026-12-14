@@ -242,6 +242,14 @@ input,textarea{font:inherit;color:var(--text)}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper span{min-width:34px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .phase-empty{padding:4px 20px 18px;color:var(--text3);font-size:15px}
+/* Top 3 */
+.top3{--pc:var(--blue-text)}
+.top3 .phase-empty{padding:14px 20px 14px;border-top:1px solid var(--line)}
+.t3-sub{padding:14px 20px 4px;border-top:1px solid var(--line);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3)}
+.t3-row{display:flex;align-items:center;gap:12px;padding:5px 20px}
+.t3-row:last-child{padding-bottom:18px}
+.t3-num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:750;color:var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent);font-variant-numeric:tabular-nums}
+.t3-row .txt{min-height:44px;padding:10px 12px}
 .phase-foot{padding:14px 20px 18px;border-top:1px solid var(--line)}
 .saved-note{text-align:center;color:var(--text3);font-size:13px;margin-top:10px}
 
@@ -1518,7 +1526,8 @@ function defaults(){
     streakGoal: 20,
     goalLog: [{from: "0000-01-01", goal: 20, rest: 10}],
     days: {}, reflections: {}, goals: [], rewards: presetRewards(), collapsed: {}, banners: [],
-    arc: null, arcs: []
+    arc: null, arcs: [],
+    top3: {}
   };
 }
 function presetRewards(){ return [7, 14, 30, 60, 100].map(d => ({id: uid(), days: d, name: "", earnedAt: null})); }
@@ -1569,6 +1578,14 @@ function normalize(d){
     const r = out.days[k]; if (!r || r.goal > 0) return;
     let e = out.goalLog[0]; out.goalLog.forEach(x => { if (x.from <= k) e = x; });
     r.goal = r.rest ? e.rest : e.goal;
+  });
+  /* Top 3: {dayKey: {items: [3 strings], done: [3 bools]}} */
+  if (!out.top3 || typeof out.top3 !== "object" || Array.isArray(out.top3)) out.top3 = {};
+  Object.keys(out.top3).forEach(k => {
+    const t = out.top3[k];
+    if (!t || !Array.isArray(t.items)) { delete out.top3[k]; return; }
+    t.items = [0, 1, 2].map(i => String(t.items[i] || "").slice(0, 80));
+    t.done = [0, 1, 2].map(i => !!(Array.isArray(t.done) && t.done[i]));
   });
   /* Winter Arc */
   if (!out.arc || typeof out.arc !== "object" || !out.arc.start || !out.arc.end || !Array.isArray(out.arc.tasks) || !out.arc.snap) out.arc = null;
@@ -3163,6 +3180,40 @@ function fixHTML(){
   return '<section class="fix" aria-label="Fix for this session">' + ic("pin") + '<div style="min-width:0"><div class="fix-l">Fix for this session</div>' +
     '<div class="fix-t">' + esc(f.text) + '</div><div class="fix-d">From your ' + fmtShort(f.date) + ' reflection</div></div></section>';
 }
+function top3Rec(k){
+  if (!S.top3[k]) S.top3[k] = {items: ["", "", ""], done: [false, false, false]};
+  return S.top3[k];
+}
+function top3Count(){
+  const t = S.top3[vkey()]; if (!t) return [0, 0];
+  const idx = [0, 1, 2].filter(i => t.items[i].trim());
+  return [idx.filter(i => t.done[i]).length, idx.length];
+}
+function top3HTML(){
+  const vk = vkey(), next = addDays(vk, 1), t = S.top3[vk], n = S.top3[next], closed = !!S.collapsed.top3;
+  const [done, total] = top3Count();
+  let rows = t ? [0, 1, 2].filter(i => t.items[i].trim()).map(i => {
+    const on = t.done[i];
+    return '<button class="habit' + (on ? " done" : "") + '" data-action="t3toggle" data-id="' + i + '" aria-pressed="' + on + '">' +
+      '<span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4 4 9-9"/></svg></span>' +
+      '<span class="habit-name">' + esc(t.items[i]) + '</span></button>';
+  }).join("") : "";
+  if (!rows) rows = '<div class="phase-empty">Nothing set for ' + (vk === dkey() ? "today" : dayName(vk)) + '. Set the next day\'s three below.</div>';
+  const label = vk === dkey() ? "For tomorrow" : "For " + dayName(next);
+  const ph = ["Most important", "Second", "Third"];
+  const inputs = [0, 1, 2].map(i => '<div class="t3-row"><span class="t3-num">' + (i + 1) + '</span>' +
+    '<input class="txt" data-t3="' + i + '" value="' + esc(n ? n.items[i] : "") + '" placeholder="' + ph[i] + '" maxlength="80" enterkeyhint="' + (i < 2 ? "next" : "done") + '" aria-label="' + label + ', priority ' + (i + 1) + '"></div>').join("");
+  return '<section class="phase top3' + (closed ? " closed" : "") + '" id="phase-top3">' +
+    '<button class="phase-head" data-action="phase" data-id="top3" aria-expanded="' + !closed + '">' +
+    '<span class="phase-left"><span class="phase-tile">' + ic("target") + '</span><span class="phase-title">Top 3</span></span>' +
+    '<span class="phase-meta' + (total && done === total ? " full" : "") + '" id="cnt-top3"><span>' + done + '/' + total + '</span>' + ic("chev") + '</span></button>' +
+    '<div class="phase-body"><div class="phase-inner">' + rows + '<div class="t3-sub">' + label + '</div>' + inputs + '</div></div></section>';
+}
+function patchTop3(){
+  const c = $("#cnt-top3"); if (!c) return;
+  const [done, total] = top3Count();
+  c.firstChild.textContent = done + "/" + total; c.classList.toggle("full", !!total && done === total);
+}
 function phaseHTML(p){
   const list = todayHabits(p.id), r = todayRec();
   const done = list.filter(h => r.checked.includes(h.id)).length;
@@ -3220,7 +3271,7 @@ function renderToday(){
     (onVacation() ? '<div class="rest-card">' + ic("leaf") + '<div><b>On vacation</b><span>Your streak is paused until you\'re back</span></div></div>' : "") +
     (isRest() ? '<div class="rest-card">' + ic("leaf") + '<div><b>Rest day</b><span>' + S.restGoal + ' tasks makes a full day</span></div></div>' : "") +
     scoreHTML() + arcStripHTML() + goalsHTML() +
-    '<div class="checklist">' + fixHTML() + PHASES.map(phaseHTML).join("") + bonusHTML() + '</div></div>';
+    '<div class="checklist">' + fixHTML() + top3HTML() + PHASES.map(phaseHTML).join("") + bonusHTML() + '</div></div>';
 }
 function patchScore(){
   const r = todayRec(), st = streak();
@@ -4157,6 +4208,12 @@ document.addEventListener("click", async e => {
       if (fresh || wasHit !== hitDay(r)) { $("#banners").innerHTML = bannersInner(); renderTabs(); }
       break;
     }
+    case "t3toggle": {
+      const t = top3Rec(vkey()), i = Number(id);
+      t.done[i] = !t.done[i]; save();
+      el.classList.toggle("done", t.done[i]); el.setAttribute("aria-pressed", String(t.done[i]));
+      patchTop3(); break;
+    }
     case "phase": {
       S.collapsed[id] = !S.collapsed[id]; save();
       const sec = $("#phase-" + id);
@@ -4608,6 +4665,11 @@ document.addEventListener("input", e => {
     S.names = S.names || {}; S.names[t.dataset.pname] = t.value.slice(0, 30); save();
     const card = t.closest(".set-card"); return;
   }
+  if (t.dataset.t3) {
+    const rec = top3Rec(addDays(vkey(), 1)), i = Number(t.dataset.t3);
+    if (rec.items[i] !== t.value) rec.done[i] = false;
+    rec.items[i] = t.value.slice(0, 80); UI.dirty = true; save(); return;
+  }
   if (t.dataset.rfg) { const g = (UI.R.goals || []).find(q => q.id === t.dataset.rfg); if (g) g.note = t.value; return; }
   if (t.dataset.rf) { rfPut(UI.R, t.dataset.rf, t.type === "number" ? (t.value === "" ? null : Number(t.value)) : t.value); updateReflectSave(); return; }
   if (t.dataset.rename) UI.dirty = true;
@@ -4651,6 +4713,7 @@ document.addEventListener("change", async e => {
 });
 document.addEventListener("keydown", e => {
   const t = e.target;
+  if (e.key === "Enter" && t.dataset && t.dataset.t3) { e.preventDefault(); const nx = $('[data-t3="' + (Number(t.dataset.t3) + 1) + '"]'); if (nx) nx.focus(); else t.blur(); return; }
   if (e.key === "Enter" && t.dataset && t.dataset.add) { e.preventDefault(); addHabit(t.dataset.add); }
   else if (e.key === "Enter" && t.dataset && t.dataset.rename) { t.blur(); }
   else if ((e.key === "Enter" || e.key === " ") && t.getAttribute && t.getAttribute("role") === "button" && t.dataset.action) { e.preventDefault(); t.click(); }
