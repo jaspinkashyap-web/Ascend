@@ -39,6 +39,9 @@
   PREVIEW MODE: in Settings, tap "Ascend v1.2" five times.
 
   CHANGELOG
+  v1.9  Settings > Sections: every section looks the same, shows its real name,
+        and has a color dot you tap to pick its color (10 colors, Bonuses too).
+        No icon picker. Only sections you added have a delete button.
   v1.8  Sections, a Winter Arc hero, a real rest-day panel
         - Settings > Names: add your own sections (up to 6) after the built-in
           ones. Rename them, tap the icon to cycle it, or delete them.
@@ -241,10 +244,10 @@ input,textarea{font:inherit;color:var(--text)}
 .tag.must{color:var(--pink);background:var(--pink-soft)}
 .bonus{--pc:var(--pink)}
 .bonus-bar{height:6px;border-radius:3px;background:var(--raised);margin:0 20px 16px;overflow:hidden}
-.bonus-bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:3px;transition:width .4s var(--ease)}
+.bonus-bar i{display:block;height:100%;width:0;background:var(--pc);border-radius:3px;transition:width .4s var(--ease)}
 .pts{margin-left:auto;font-size:14px;font-weight:700;color:var(--pink);font-variant-numeric:tabular-nums;flex:none}
 .habit.done .pts{color:var(--text3)}
-.bonus .phase-meta.full{color:var(--pink)}
+.bonus .phase-meta.full{color:var(--pc)}
 .pts-btn{height:34px;min-width:44px;padding:0 10px;border-radius:17px;background:var(--pink-soft);color:var(--pink);font-weight:700;font-size:14px;flex:none;font-variant-numeric:tabular-nums}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper span{min-width:34px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -687,6 +690,13 @@ html.arc .rc-n{text-shadow:0 0 28px rgba(142,227,255,.35)}
 .pl-chip button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#7FE3CB}
 .pl-add{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:16px;background:var(--raised);font-size:13px;font-weight:700;color:var(--text2)}
 .pl-add .ic{width:14px;height:14px}
+.st-swatch{width:22px;height:22px;border-radius:50%;flex:none;margin:0 2px 0 0;box-shadow:0 0 0 2px var(--card),0 0 0 3px rgba(255,255,255,.22);transition:transform .12s}
+.st-swatch:active{transform:scale(.88)}
+.sw-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 8px;margin:4px 0 8px}
+.sw-pick{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--text3)}
+.sw-pick i{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 3px var(--card),0 0 0 4px rgba(255,255,255,.14);transition:box-shadow .2s}
+.sw-pick.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px #fff}
+.sw-pick.on span{color:var(--text)}
 .rs-panel{position:relative;overflow:hidden;text-align:center;margin-top:18px;padding:28px 20px 22px;border-radius:26px;
   background:radial-gradient(80% 90% at 50% 0%,rgba(53,201,165,.2),transparent 70%),var(--card);border:1px solid rgba(53,201,165,.3)}
 .rs-panel > svg{width:112px;height:112px}
@@ -1555,11 +1565,17 @@ function partName(id, short){
 const PART_COLORS = ["#FFFFFF", "var(--gold)", "#5EEAD4", "var(--blue)", "var(--pink-hi)"];
 const PART_ICONS = ["target", "dumbbell", "ball", "leaf", "clock", "flame"];
 const MAX_PARTS = 6;
+/* Every section, built-in or not, can take any of these colors (S.partColors[id]) */
+const PART_SWATCHES = [["var(--pink)", "Pink"], ["var(--blue-text)", "Blue"], ["var(--violet)", "Violet"], ["#8EE3FF", "Ice"], ["#FFFFFF", "White"],
+  ["var(--gold)", "Gold"], ["#35C9A5", "Teal"], ["#FF8A3D", "Orange"], ["#FF5A52", "Red"], ["#B8F25C", "Lime"]];
+const PART_BASE = {morning: "var(--pink)", school: "var(--blue-text)", post: "var(--violet)", bonus: "var(--pink)"};
+const partColor = id => ((S && S.partColors) || {})[id] || PART_BASE[id] || (((S && S.parts) || []).find(x => x.id === id) || {}).color || "var(--pink)";
 const mkPhase = (id, color, icon) => ({id, color, icon, get name(){ return partName(id); }, get short(){ return partName(id, true); }});
 let PHASES = [];
-function buildPhases(parts){
-  PHASES = [mkPhase("morning", "var(--pink)", "sun"), mkPhase("school", "var(--blue-text)", "book"), mkPhase("post", "var(--violet)", "moon")]
-    .concat((parts || []).map(x => mkPhase(x.id, x.color, x.icon)));
+function buildPhases(parts, colors){
+  const pc = (id, d) => (colors || {})[id] || d;
+  PHASES = [mkPhase("morning", pc("morning", PART_BASE.morning), "sun"), mkPhase("school", pc("school", PART_BASE.school), "book"), mkPhase("post", pc("post", PART_BASE.post), "moon")]
+    .concat((parts || []).map(x => mkPhase(x.id, pc(x.id, x.color), x.icon)));
 }
 buildPhases([]);
 
@@ -1599,7 +1615,9 @@ function normalize(d){
   if (!out.habits || typeof out.habits !== "object") out.habits = base.habits;
   out.parts = Array.isArray(out.parts) ? out.parts.filter(x => x && typeof x.id === "string" && /^p_/.test(x.id)).slice(0, MAX_PARTS)
     .map((x, i) => ({id: x.id, color: PART_COLORS.includes(x.color) ? x.color : PART_COLORS[i % PART_COLORS.length], icon: ICON[x.icon] ? x.icon : PART_ICONS[i % PART_ICONS.length]})) : [];
-  buildPhases(out.parts);
+  const okCol = PART_SWATCHES.map(x => x[0]).concat(PART_COLORS);
+  out.partColors = out.partColors && typeof out.partColors === "object" ? Object.fromEntries(Object.entries(out.partColors).filter(([k, v]) => typeof v === "string" && okCol.includes(v))) : {};
+  buildPhases(out.parts, out.partColors);
   PHASES.forEach(p => { if (!Array.isArray(out.habits[p.id])) out.habits[p.id] = []; });
   if (!Array.isArray(d.bonus)) out.bonus = base.bonus;
   if (!(out.streakGoal > 0)) out.streakGoal = 20;
@@ -3212,7 +3230,7 @@ function tasksText(r){
 function segData(){
   const r = todayRec(), done = new Set(r.checked), bd = new Set(r.bonus || []);
   return PHASES.map(p => { const l = todayHabits(p.id); return {id: p.id, name: p.short, n: l.length, d: l.filter(h => done.has(h.id)).length, color: p.color}; })
-    .concat([{id: "bonus", name: partName("bonus", true), n: todayBonus().length, d: todayBonus().filter(b => bd.has(b.id)).length, color: "var(--pink)"}]);
+    .concat([{id: "bonus", name: partName("bonus", true), n: todayBonus().length, d: todayBonus().filter(b => bd.has(b.id)).length, color: partColor("bonus")}]);
 }
 function scoreHTML(){
   const r = todayRec(), st = streak();
@@ -3330,7 +3348,7 @@ function bonusHTML(){
       '<span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4 4 9-9"/></svg></span>' +
       '<span class="habit-name">' + esc(b.name) + '</span>' + (b.must ? '<span class="must-tag">Must</span>' : "") + '<span class="pts">+' + b.pts + '</span></button>';
   }).join("") || '<div class="phase-empty">No bonuses yet. Add them in Settings.</div>';
-  return '<section class="phase bonus' + (closed ? " closed" : "") + '" id="phase-bonus">' +
+  return '<section class="phase bonus' + (closed ? " closed" : "") + '" id="phase-bonus" style="--pc:' + partColor("bonus") + '">' +
     '<button class="phase-head" data-action="phase" data-id="bonus" aria-expanded="' + !closed + '">' +
     '<span class="phase-left"><span class="phase-tile">' + ic("spark") + '</span><span class="phase-title">' + esc(partName("bonus")) + '</span></span>' +
     '<span class="phase-meta' + (n ? " full" : "") + '" id="cnt-bonus"><span>' + n + ' done, ' + pts + ' pts</span>' + ic("chev") + '</span></button>' +
@@ -3666,13 +3684,14 @@ function renderSettings(){
     h += '<section class="set-card" style="--pc:#8EE3FF">' + setTitle("Winter Arc", "snow", "#8EE3FF") +
       '<div class="set-row"><span style="flex:1;font-size:16px;color:var(--text2)">' + esc(st) + '</span><button class="small-btn blue" data-action="openArc" style="margin-right:10px">' + (a ? "Open" : "Set up") + '</button></div></section>';
   }
-  h += '<section class="set-card" style="--pc:var(--pink)">' + setTitle("Names", "pen", "var(--pink)") +
-    PHASES.map(p => { const own = !PART_DEFAULTS[p.id], ph = own ? "Section name" : PART_DEFAULTS[p.id][0];
-      return '<div class="set-row"><span class="st-dot" style="background:' + p.color + '"></span><input class="set-input" data-pname="' + p.id + '" value="' + esc((S.names || {})[p.id] || "") + '" placeholder="' + esc(ph) + '" maxlength="30" aria-label="Name for ' + esc(p.name) + '">' +
-        (own ? '<button class="icon-btn" data-action="partIcon" data-id="' + p.id + '" aria-label="Change icon" style="color:' + p.color + '">' + ic(p.icon) + '</button><button class="icon-btn danger" data-action="deletePart" data-id="' + p.id + '" aria-label="Delete section">' + ic("trash") + '</button>' : "") + '</div>'; }).join("") +
-    '<div class="set-row"><span class="st-dot" style="background:var(--pink)"></span><input class="set-input" data-pname="bonus" value="' + esc((S.names || {}).bonus || "") + '" placeholder="Bonuses" maxlength="30" aria-label="Name for Bonuses"></div>' +
-    ((S.parts || []).length < MAX_PARTS ? '<div class="add-row"><input class="txt" id="addPart" placeholder="New section, like Film Study" maxlength="30" enterkeyhint="done"><button class="small-btn blue" data-action="addPart">Add</button></div>' : "") +
-    '<p class="note-card" style="padding:0 18px 14px">New sections show up on Today after ' + esc(partName("post")) + '. Add tasks to them further down.</p></section>';
+  /* Names: every section looks the same. Tap the dot to pick its color. Only sections you added can be deleted. */
+  const nameRow = (id, own) => '<div class="set-row"><button class="st-swatch" data-action="partColor" data-id="' + id + '" aria-label="Color for ' + esc(partName(id)) + '" style="background:' + partColor(id) + '"></button>' +
+    '<input class="set-input" data-pname="' + id + '" value="' + esc(partName(id)) + '" placeholder="' + esc(PART_DEFAULTS[id] ? PART_DEFAULTS[id][0] : "Section name") + '" maxlength="30" aria-label="Name for ' + esc(partName(id)) + '">' +
+    (own ? '<button class="icon-btn danger" data-action="deletePart" data-id="' + id + '" aria-label="Delete ' + esc(partName(id)) + '">' + ic("trash") + '</button>' : "") + '</div>';
+  h += '<section class="set-card" style="--pc:var(--pink)">' + setTitle("Sections", "pen", "var(--pink)") +
+    PHASES.map(p => nameRow(p.id, !PART_DEFAULTS[p.id])).join("") + nameRow("bonus", false) +
+    ((S.parts || []).length < MAX_PARTS ? '<div class="add-row"><input class="txt" id="addPart" placeholder="Name a new section" maxlength="30" enterkeyhint="done"><button class="small-btn blue" data-action="addPart">' + ic("plus") + ' Add</button></div>' : "") +
+    '<p class="note-card" style="padding:0 18px 14px">Tap a name to rename it, tap the dot to change its color. New sections show up on Today after ' + esc(partName("post")) + '.</p></section>';
   h += vacationHTML();
   h += '<section class="set-card" style="--pc:var(--violet)">' + setTitle("Scene", "spark", "var(--violet)") +
     '<div class="set-row"><span style="flex:1;font-size:16px">Daily verse</span><button class="sw' + (S.verseOn === false ? "" : " on") + '" data-action="setting" data-k="verseOn" aria-label="Daily verse"></button></div>' +
@@ -3690,7 +3709,7 @@ function renderSettings(){
       '<div class="add-row"><input class="txt" id="add-' + p.id + '" data-add="' + p.id + '" placeholder="New habit" maxlength="60" enterkeyhint="done">' +
       '<button class="small-btn blue" data-action="addHabit" data-phase="' + p.id + '">Add</button></div>' + catPicker(p.id) + restChip(p.id) + '</section>';
   });
-  h += '<section class="set-card" style="--pc:var(--pink)">' + setTitle(partName("bonus"), "spark", "var(--pink)") +
+  h += '<section class="set-card" style="--pc:' + partColor("bonus") + '">' + setTitle(partName("bonus"), "spark", partColor("bonus")) +
 
     S.bonus.map((x, i) => '<div class="set-row"><div class="set-col"><input class="set-input" data-rename="' + x.id + '" data-phase="bonus" value="' + esc(x.name) + '" maxlength="60" aria-label="Bonus name"><div class="set-pills">' + catPill(x, "bonus") + restPill(x, "bonus") + mustPill(x, "bonus") + '</div></div>' +
       '<button class="pts-btn" data-action="bonusPts" data-id="' + x.id + '" aria-label="Points, tap to change">+' + x.pts + '</button>' +
@@ -3704,7 +3723,7 @@ function renderSettings(){
     'Saved on this phone only. Export a backup now and then.</p>' +
     '<div class="data-btns"><button class="btn btn-secondary" data-action="backup">Export my data</button>' +
     '<button class="btn btn-secondary" data-action="restore">Import data</button></div></section>' +
-    '<div class="about"><button data-action="versionTap" aria-label="Version">Ascend v1.8</button></div></div>';
+    '<div class="about"><button data-action="versionTap" aria-label="Version">Ascend v1.9</button></div></div>';
   return h;
 }
 
@@ -4680,17 +4699,27 @@ document.addEventListener("click", async e => {
       const n = S.parts.length, id = "p_" + uid();
       S.parts.push({id, color: PART_COLORS[n % PART_COLORS.length], icon: PART_ICONS[n % PART_ICONS.length]});
       S.names = S.names || {}; S.names[id] = name; S.habits[id] = [];
-      buildPhases(S.parts); save(); render(true); toast(name + " added"); return;
+      buildPhases(S.parts, S.partColors); save(); render(true); toast(name + " added"); return;
+    }
+    case "partColor": {
+      const cur = partColor(id);
+      openSheet('<h2 class="sheet-title">' + esc(partName(id)) + ' color</h2><div class="sw-grid">' +
+        PART_SWATCHES.map(([c, n]) => '<button class="sw-pick' + (c === cur ? " on" : "") + '" data-action="setPartColor" data-id="' + id + '" data-v="' + c + '" aria-label="' + n + '"><i style="background:' + c + '"></i><span>' + n + '</span></button>').join("") + '</div>');
+      return;
+    }
+    case "setPartColor": {
+      S.partColors = S.partColors || {}; S.partColors[id] = el.dataset.v;
+      buildPhases(S.parts, S.partColors); save(); closeSheet(); render(true); return;
     }
     case "partIcon": {
       const x = (S.parts || []).find(q => q.id === id); if (!x) return;
       x.icon = PART_ICONS[(PART_ICONS.indexOf(x.icon) + 1) % PART_ICONS.length];
-      buildPhases(S.parts); save(); render(true); return;
+      buildPhases(S.parts, S.partColors); save(); render(true); return;
     }
     case "deletePart": {
       const name = partName(id);
-      S.parts = (S.parts || []).filter(q => q.id !== id); delete S.habits[id]; if (S.names) delete S.names[id]; if (S.collapsed) delete S.collapsed[id];
-      buildPhases(S.parts); recompute(); render(true); toast(name + " deleted"); return;
+      S.parts = (S.parts || []).filter(q => q.id !== id); delete S.habits[id]; if (S.names) delete S.names[id]; if (S.collapsed) delete S.collapsed[id]; if (S.partColors) delete S.partColors[id];
+      buildPhases(S.parts, S.partColors); recompute(); render(true); toast(name + " deleted"); return;
     }
     case "moveHabit": {
       const list = listFor(el.dataset.phase), i = list.findIndex(h => h.id === id), j = i + Number(el.dataset.dir);
