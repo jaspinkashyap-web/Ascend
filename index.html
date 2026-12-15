@@ -39,6 +39,8 @@
   PREVIEW MODE: in Settings, tap "Ascend v1.2" five times.
 
   CHANGELOG
+  v1.11 Sections: arrows to reorder every section (Bonuses included), and every
+        section can be deleted. Deleted built-ins can be brought back.
   v1.10 Bonuses count by their points: a +2 bonus counts as two tasks toward
         the day's goal, percent, and streak. Past days keep their old count.
   v1.9  Settings > Sections: every section looks the same, shows its real name,
@@ -1574,11 +1576,22 @@ const PART_BASE = {morning: "var(--pink)", school: "var(--blue-text)", post: "va
 const partColor = id => ((S && S.partColors) || {})[id] || PART_BASE[id] || (((S && S.parts) || []).find(x => x.id === id) || {}).color || "var(--pink)";
 const mkPhase = (id, color, icon) => ({id, color, icon, get name(){ return partName(id); }, get short(){ return partName(id, true); }});
 let PHASES = [];
-function buildPhases(parts, colors){
-  const pc = (id, d) => (colors || {})[id] || d;
-  PHASES = [mkPhase("morning", pc("morning", PART_BASE.morning), "sun"), mkPhase("school", pc("school", PART_BASE.school), "book"), mkPhase("post", pc("post", PART_BASE.post), "moon")]
-    .concat((parts || []).map(x => mkPhase(x.id, pc(x.id, x.color), x.icon)));
+/* SECTIONS: every section id in the order you set (S.order), Bonuses included unless deleted.
+   PHASES: the same minus Bonuses, which is stored separately (S.bonus).
+   Built-in sections you delete go in S.removed. */
+let SECTIONS = [];
+const BUILTIN = ["morning", "school", "post", "bonus"];
+function buildPhases(parts, colors, order, removed){
+  const pc = (id, d) => (colors || {})[id] || d, gone = new Set(removed || []), ord = order || [];
+  const all = [mkPhase("morning", pc("morning", PART_BASE.morning), "sun"), mkPhase("school", pc("school", PART_BASE.school), "book"), mkPhase("post", pc("post", PART_BASE.post), "moon")]
+    .concat((parts || []).map(x => mkPhase(x.id, pc(x.id, x.color), x.icon))).filter(p => !gone.has(p.id));
+  const ids = all.map(p => p.id).concat(gone.has("bonus") ? [] : ["bonus"]);
+  const rank = id => { const i = ord.indexOf(id); return i >= 0 ? i : id === "bonus" ? 1e6 : 1e5 + ids.indexOf(id); };
+  SECTIONS = ids.sort((a, b) => rank(a) - rank(b));
+  PHASES = SECTIONS.filter(id => id !== "bonus").map(id => all.find(p => p.id === id));
 }
+const rebuildSections = () => buildPhases(S.parts, S.partColors, S.order, S.removed);
+const bonusOn = () => SECTIONS.includes("bonus");
 buildPhases([]);
 
 function sleepTask(){ return {id: uid(), name: "Log sleep score", cat: "sleep", kind: "sleep", added: dkey()}; }
@@ -1619,7 +1632,9 @@ function normalize(d){
     .map((x, i) => ({id: x.id, color: PART_COLORS.includes(x.color) ? x.color : PART_COLORS[i % PART_COLORS.length], icon: ICON[x.icon] ? x.icon : PART_ICONS[i % PART_ICONS.length]})) : [];
   const okCol = PART_SWATCHES.map(x => x[0]).concat(PART_COLORS);
   out.partColors = out.partColors && typeof out.partColors === "object" ? Object.fromEntries(Object.entries(out.partColors).filter(([k, v]) => typeof v === "string" && okCol.includes(v))) : {};
-  buildPhases(out.parts, out.partColors);
+  out.removed = Array.isArray(out.removed) ? out.removed.filter(x => BUILTIN.includes(x)) : [];
+  out.order = Array.isArray(out.order) ? out.order.filter(x => typeof x === "string") : [];
+  buildPhases(out.parts, out.partColors, out.order, out.removed);
   PHASES.forEach(p => { if (!Array.isArray(out.habits[p.id])) out.habits[p.id] = []; });
   if (!Array.isArray(d.bonus)) out.bonus = base.bonus;
   if (!(out.streakGoal > 0)) out.streakGoal = 20;
@@ -3234,7 +3249,7 @@ function tasksText(r){
 function segData(){
   const r = todayRec(), done = new Set(r.checked), bd = new Set(r.bonus || []);
   return PHASES.map(p => { const l = todayHabits(p.id); return {id: p.id, name: p.short, n: l.length, d: l.filter(h => done.has(h.id)).length, color: p.color}; })
-    .concat([{id: "bonus", name: partName("bonus", true), n: todayBonus().length, d: todayBonus().filter(b => bd.has(b.id)).length, color: partColor("bonus")}]);
+    .concat(bonusOn() ? [{id: "bonus", name: partName("bonus", true), n: todayBonus().length, d: todayBonus().filter(b => bd.has(b.id)).length, color: partColor("bonus")}] : []);
 }
 function scoreHTML(){
   const r = todayRec(), st = streak();
@@ -3374,7 +3389,7 @@ function renderToday(){
     (onVacation() ? '<div class="rest-card">' + ic("leaf") + '<div><b>On vacation</b><span>Your streak is paused until you\'re back</span></div></div>' : "") +
     (isRest() ? '<div class="rest-card">' + ic("leaf") + '<div><b>Rest day</b><span>' + S.restGoal + ' tasks makes a full day</span></div></div>' : "") +
     scoreHTML() + arcStripHTML() + goalsHTML() +
-    '<div class="checklist">' + fixHTML() + top3HTML() + PHASES.map(phaseHTML).join("") + bonusHTML() + '</div></div>';
+    '<div class="checklist">' + fixHTML() + top3HTML() + SECTIONS.map(id => id === "bonus" ? bonusHTML() : phaseHTML(PHASES.find(p => p.id === id))).join("") + '</div></div>';
 }
 function patchScore(){
   const r = todayRec(), st = streak();
@@ -3689,13 +3704,17 @@ function renderSettings(){
       '<div class="set-row"><span style="flex:1;font-size:16px;color:var(--text2)">' + esc(st) + '</span><button class="small-btn blue" data-action="openArc" style="margin-right:10px">' + (a ? "Open" : "Set up") + '</button></div></section>';
   }
   /* Names: every section looks the same. Tap the dot to pick its color. Only sections you added can be deleted. */
-  const nameRow = (id, own) => '<div class="set-row"><button class="st-swatch" data-action="partColor" data-id="' + id + '" aria-label="Color for ' + esc(partName(id)) + '" style="background:' + partColor(id) + '"></button>' +
+  const nameRow = (id, i) => '<div class="set-row"><button class="st-swatch" data-action="partColor" data-id="' + id + '" aria-label="Color for ' + esc(partName(id)) + '" style="background:' + partColor(id) + '"></button>' +
     '<input class="set-input" data-pname="' + id + '" value="' + esc(partName(id)) + '" placeholder="' + esc(PART_DEFAULTS[id] ? PART_DEFAULTS[id][0] : "Section name") + '" maxlength="30" aria-label="Name for ' + esc(partName(id)) + '">' +
-    (own ? '<button class="icon-btn danger" data-action="deletePart" data-id="' + id + '" aria-label="Delete ' + esc(partName(id)) + '">' + ic("trash") + '</button>' : "") + '</div>';
+    '<button class="icon-btn" data-action="movePart" data-id="' + id + '" data-dir="-1" aria-label="Move up"' + (i === 0 ? " disabled" : "") + '>' + ic("up") + '</button>' +
+    '<button class="icon-btn" data-action="movePart" data-id="' + id + '" data-dir="1" aria-label="Move down"' + (i === SECTIONS.length - 1 ? " disabled" : "") + '>' + ic("down") + '</button>' +
+    '<button class="icon-btn danger" data-action="deletePart" data-id="' + id + '" aria-label="Delete ' + esc(partName(id)) + '">' + ic("trash") + '</button></div>';
+  const gone = (S.removed || []);
   h += '<section class="set-card" style="--pc:var(--pink)">' + setTitle("Sections", "pen", "var(--pink)") +
-    PHASES.map(p => nameRow(p.id, !PART_DEFAULTS[p.id])).join("") + nameRow("bonus", false) +
+    SECTIONS.map(nameRow).join("") +
+    (gone.length ? '<div class="set-row" style="flex-wrap:wrap;gap:8px"><span style="font-size:14px;color:var(--text3);margin-right:4px">Bring back</span>' + gone.map(g => '<button class="small-btn" data-action="restorePart" data-id="' + g + '">' + ic("plus") + ' ' + esc(PART_DEFAULTS[g][0]) + '</button>').join("") + '</div>' : "") +
     ((S.parts || []).length < MAX_PARTS ? '<div class="add-row"><input class="txt" id="addPart" placeholder="Name a new section" maxlength="30" enterkeyhint="done"><button class="small-btn blue" data-action="addPart">' + ic("plus") + ' Add</button></div>' : "") +
-    '<p class="note-card" style="padding:0 18px 14px">Tap a name to rename it, tap the dot to change its color. New sections show up on Today after ' + esc(partName("post")) + '.</p></section>';
+    '<p class="note-card" style="padding:0 18px 14px">Tap a name to rename it, the dot to change its color, and the arrows to change the order on Today. Deleting a section deletes its tasks.</p></section>';
   h += vacationHTML();
   h += '<section class="set-card" style="--pc:var(--violet)">' + setTitle("Scene", "spark", "var(--violet)") +
     '<div class="set-row"><span style="flex:1;font-size:16px">Daily verse</span><button class="sw' + (S.verseOn === false ? "" : " on") + '" data-action="setting" data-k="verseOn" aria-label="Daily verse"></button></div>' +
@@ -3703,17 +3722,10 @@ function renderSettings(){
     '<div class="set-row"><span style="flex:1;font-size:16px">Card opening sound</span><button class="sw' + (S.cardSound ? " on" : "") + '" data-action="cardSound" aria-label="Card opening sound"></button></div>' +
     '<div class="set-row"><span style="flex:1;font-size:16px">Haptics</span><button class="small-btn" data-action="testHaptics" style="margin-right:8px">Test</button><button class="sw' + (S.haptics === false ? "" : " on") + '" data-action="setting" data-k="haptics" aria-label="Haptics"></button></div>' +
     '<p class="note-card" style="padding:0 18px 16px">Sounds follow your ringer switch. Haptics need System Haptics on in iPhone Settings.</p></section>';
-  PHASES.forEach(p => {
-    const list = S.habits[p.id];
-    h += '<section class="set-card" style="--pc:' + p.color + '">' + setTitle(p.name, p.icon, p.color) +
-      list.map((x, i) => '<div class="set-row"><div class="set-col"><input class="set-input" data-rename="' + x.id + '" data-phase="' + p.id + '" value="' + esc(x.name) + '" maxlength="60" aria-label="Habit name"><div class="set-pills">' + catPill(x, p.id) + restPill(x, p.id) + mustPill(x, p.id) + '</div></div>' +
-        '<button class="icon-btn" data-action="moveHabit" data-phase="' + p.id + '" data-id="' + x.id + '" data-dir="-1" aria-label="Move up"' + (i === 0 ? " disabled" : "") + '>' + ic("up") + '</button>' +
-        '<button class="icon-btn" data-action="moveHabit" data-phase="' + p.id + '" data-id="' + x.id + '" data-dir="1" aria-label="Move down"' + (i === list.length - 1 ? " disabled" : "") + '>' + ic("down") + '</button>' +
-        '<button class="icon-btn danger" data-action="deleteHabit" data-phase="' + p.id + '" data-id="' + x.id + '" aria-label="Delete habit">' + ic("trash") + '</button></div>').join("") +
-      '<div class="add-row"><input class="txt" id="add-' + p.id + '" data-add="' + p.id + '" placeholder="New habit" maxlength="60" enterkeyhint="done">' +
-      '<button class="small-btn blue" data-action="addHabit" data-phase="' + p.id + '">Add</button></div>' + catPicker(p.id) + restChip(p.id) + '</section>';
-  });
-  h += '<section class="set-card" style="--pc:' + partColor("bonus") + '">' + setTitle(partName("bonus"), "spark", partColor("bonus")) +
+  /* Task lists, in the same order as Today */
+  h += SECTIONS.map(sid => {
+    if (sid === "bonus") {
+    return '<section class="set-card" style="--pc:' + partColor("bonus") + '">' + setTitle(partName("bonus"), "spark", partColor("bonus")) +
 
     S.bonus.map((x, i) => '<div class="set-row"><div class="set-col"><input class="set-input" data-rename="' + x.id + '" data-phase="bonus" value="' + esc(x.name) + '" maxlength="60" aria-label="Bonus name"><div class="set-pills">' + catPill(x, "bonus") + restPill(x, "bonus") + mustPill(x, "bonus") + '</div></div>' +
       '<button class="pts-btn" data-action="bonusPts" data-id="' + x.id + '" aria-label="Points, tap to change">+' + x.pts + '</button>' +
@@ -3723,11 +3735,22 @@ function renderSettings(){
     '<div class="add-row"><input class="txt" id="add-bonus" data-add="bonus" placeholder="New bonus" maxlength="60" enterkeyhint="done">' +
     '<button class="small-btn blue" data-action="addHabit" data-phase="bonus">Add</button></div>' + catPicker("bonus") + restChip("bonus") + '</section>' +
     '<p class="note-card" style="padding-top:12px">Tap the points to change them.</p>';
+    }
+    const p = PHASES.find(q => q.id === sid);
+    const list = S.habits[p.id];
+    return '<section class="set-card" style="--pc:' + p.color + '">' + setTitle(p.name, p.icon, p.color) +
+      list.map((x, i) => '<div class="set-row"><div class="set-col"><input class="set-input" data-rename="' + x.id + '" data-phase="' + p.id + '" value="' + esc(x.name) + '" maxlength="60" aria-label="Habit name"><div class="set-pills">' + catPill(x, p.id) + restPill(x, p.id) + mustPill(x, p.id) + '</div></div>' +
+        '<button class="icon-btn" data-action="moveHabit" data-phase="' + p.id + '" data-id="' + x.id + '" data-dir="-1" aria-label="Move up"' + (i === 0 ? " disabled" : "") + '>' + ic("up") + '</button>' +
+        '<button class="icon-btn" data-action="moveHabit" data-phase="' + p.id + '" data-id="' + x.id + '" data-dir="1" aria-label="Move down"' + (i === list.length - 1 ? " disabled" : "") + '>' + ic("down") + '</button>' +
+        '<button class="icon-btn danger" data-action="deleteHabit" data-phase="' + p.id + '" data-id="' + x.id + '" aria-label="Delete habit">' + ic("trash") + '</button></div>').join("") +
+      '<div class="add-row"><input class="txt" id="add-' + p.id + '" data-add="' + p.id + '" placeholder="New habit" maxlength="60" enterkeyhint="done">' +
+      '<button class="small-btn blue" data-action="addHabit" data-phase="' + p.id + '">Add</button></div>' + catPicker(p.id) + restChip(p.id) + '</section>';
+  }).join("");
   h += '<section class="set-card" style="--pc:var(--blue-text)">' + setTitle("Your data", "shield", "var(--blue-text)") + '<p class="note-card" style="padding:0 18px 14px">' +
     'Saved on this phone only. Export a backup now and then.</p>' +
     '<div class="data-btns"><button class="btn btn-secondary" data-action="backup">Export my data</button>' +
     '<button class="btn btn-secondary" data-action="restore">Import data</button></div></section>' +
-    '<div class="about"><button data-action="versionTap" aria-label="Version">Ascend v1.10</button></div></div>';
+    '<div class="about"><button data-action="versionTap" aria-label="Version">Ascend v1.11</button></div></div>';
   return h;
 }
 
@@ -4703,7 +4726,8 @@ document.addEventListener("click", async e => {
       const n = S.parts.length, id = "p_" + uid();
       S.parts.push({id, color: PART_COLORS[n % PART_COLORS.length], icon: PART_ICONS[n % PART_ICONS.length]});
       S.names = S.names || {}; S.names[id] = name; S.habits[id] = [];
-      buildPhases(S.parts, S.partColors); save(); render(true); toast(name + " added"); return;
+      const ord = SECTIONS.slice(), bi = ord.indexOf("bonus"); if (bi >= 0 && bi === ord.length - 1) ord.splice(bi, 0, id); else ord.push(id);
+      S.order = ord; rebuildSections(); save(); render(true); toast(name + " added"); return;
     }
     case "partColor": {
       const cur = partColor(id);
@@ -4713,17 +4737,33 @@ document.addEventListener("click", async e => {
     }
     case "setPartColor": {
       S.partColors = S.partColors || {}; S.partColors[id] = el.dataset.v;
-      buildPhases(S.parts, S.partColors); save(); closeSheet(); render(true); return;
+      rebuildSections(); save(); closeSheet(); render(true); return;
     }
     case "partIcon": {
       const x = (S.parts || []).find(q => q.id === id); if (!x) return;
       x.icon = PART_ICONS[(PART_ICONS.indexOf(x.icon) + 1) % PART_ICONS.length];
-      buildPhases(S.parts, S.partColors); save(); render(true); return;
+      rebuildSections(); save(); render(true); return;
     }
     case "deletePart": {
       const name = partName(id);
-      S.parts = (S.parts || []).filter(q => q.id !== id); delete S.habits[id]; if (S.names) delete S.names[id]; if (S.collapsed) delete S.collapsed[id]; if (S.partColors) delete S.partColors[id];
-      buildPhases(S.parts, S.partColors); recompute(); render(true); toast(name + " deleted"); return;
+      if (BUILTIN.includes(id)) {   /* built-in: hide it and clear its tasks */
+        S.removed = Array.from(new Set((S.removed || []).concat(id)));
+        if (id === "bonus") S.bonus = []; else S.habits[id] = [];
+      } else { S.parts = (S.parts || []).filter(q => q.id !== id); delete S.habits[id]; }
+      if (S.names) delete S.names[id]; if (S.collapsed) delete S.collapsed[id]; if (S.partColors) delete S.partColors[id];
+      S.order = (S.order || []).filter(x => x !== id);
+      rebuildSections(); recompute(); evalRewards(); render(true); toast(name + " deleted"); return;
+    }
+    case "restorePart": {
+      S.removed = (S.removed || []).filter(x => x !== id); if (id !== "bonus") S.habits[id] = S.habits[id] || [];
+      const ord = SECTIONS.slice(); ord.push(id); S.order = ord;
+      rebuildSections(); save(); render(true); toast(partName(id) + " is back"); return;
+    }
+    case "movePart": {
+      const ord = SECTIONS.slice(), i = ord.indexOf(id), j = i + Number(el.dataset.dir);
+      if (i < 0 || j < 0 || j >= ord.length) return;
+      [ord[i], ord[j]] = [ord[j], ord[i]]; S.order = ord;
+      rebuildSections(); save(); render(true); return;
     }
     case "moveHabit": {
       const list = listFor(el.dataset.phase), i = list.findIndex(h => h.id === id), j = i + Number(el.dataset.dir);
@@ -4975,10 +5015,10 @@ function ringsSVG(mini){
   const sw = mini ? 24 : 18;
   return '<svg class="' + (mini ? "mini-rings" : "rings") + '" viewBox="0 0 240 240"' + (mini ? ' aria-hidden="true"' : "") + '><g transform="rotate(-90 120 120)">' +
     RING.map(g => {
-      const C = circ(g.r).toFixed(2), ph = PHASES.find(p => p.id === g.id);
+      const C = circ(g.r).toFixed(2), ph = PHASES.find(p => p.id === g.id) || PHASES[RING.indexOf(g)] || {id: "", name: "today"};
       return '<g class="rg-' + g.id + '"><circle cx="120" cy="120" r="' + g.r + '" style="stroke:' + g.track + ';stroke-width:' + sw + 'px"/>' +
         '<circle class="rf zero" data-ring="' + g.id + '" cx="120" cy="120" r="' + g.r + '" style="stroke:' + g.color + ';stroke-width:' + sw + 'px;stroke-dasharray:' + C + ';stroke-dashoffset:' + C + '"/>' +
-        (mini ? "" : '<circle class="rhit" data-action="ringTap" data-id="' + g.id + '" role="button" tabindex="0" aria-label="Go to ' + ph.name + '" cx="120" cy="120" r="' + g.r + '"/>') + '</g>';
+        (mini ? "" : '<circle class="rhit" data-action="ringTap" data-id="' + ph.id + '" role="button" tabindex="0" aria-label="Go to ' + ph.name + '" cx="120" cy="120" r="' + g.r + '"/>') + '</g>';
     }).join("") + '</g></svg>';
 }
 function phaseFrac(id){
