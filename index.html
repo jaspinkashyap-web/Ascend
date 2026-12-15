@@ -39,6 +39,8 @@
   PREVIEW MODE: in Settings, tap "Ascend v1.2" five times.
 
   CHANGELOG
+  v1.10 Bonuses count by their points: a +2 bonus counts as two tasks toward
+        the day's goal, percent, and streak. Past days keep their old count.
   v1.9  Settings > Sections: every section looks the same, shows its real name,
         and has a color dot you tap to pick its color (10 colors, Bonuses too).
         No icon picker. Only sections you added have a delete button.
@@ -1731,7 +1733,8 @@ function setGoalFromToday(field, val){
 }
 /* Restamp today's record even when the Today tab is showing a past day */
 function recomputeToday(){ const v = UI.viewKey; UI.viewKey = null; recompute(); UI.viewKey = v; if (v) recompute(); }
-const marksOf = r => r ? (r.done || 0) + (r.bdone != null ? r.bdone : (r.bonus || []).length) : 0;
+/* A bonus counts as many tasks as it's worth in points (bw). Days logged before v1.10 have no bw and keep their old count. */
+const marksOf = r => r ? (r.done || 0) + (r.bw != null ? r.bw : r.bdone != null ? r.bdone : (r.bonus || []).length) : 0;
 /* Completion keeps counting past 100% when you go beyond your goal */
 const dayPct = r => Math.round(marksOf(r) / goalOf(r) * 100);
 const barPct = r => Math.min(100, dayPct(r));
@@ -1750,6 +1753,7 @@ function recompute(){
   const bids = new Set(S.bonus.map(b => b.id)), bvis = new Set(todayBonus().map(b => b.id));
   r.bonus = (r.bonus || []).filter(id => bids.has(id));
   r.bdone = r.bonus.filter(id => bvis.has(id)).length;
+  r.bw = S.bonus.filter(b => bvis.has(b.id) && r.bonus.includes(b.id)).reduce((a, b) => a + (b.pts || 1), 0);
   const ge = goalAt(vkey());
   if (isRest()) { r.rest = true; r.goal = ge.rest; } else { delete r.rest; r.goal = ge.goal; }
   /* Must-do tasks showing that day; stamped on the day so changing them later never regrades the past */
@@ -3723,7 +3727,7 @@ function renderSettings(){
     'Saved on this phone only. Export a backup now and then.</p>' +
     '<div class="data-btns"><button class="btn btn-secondary" data-action="backup">Export my data</button>' +
     '<button class="btn btn-secondary" data-action="restore">Import data</button></div></section>' +
-    '<div class="about"><button data-action="versionTap" aria-label="Version">Ascend v1.9</button></div></div>';
+    '<div class="about"><button data-action="versionTap" aria-label="Version">Ascend v1.10</button></div></div>';
   return h;
 }
 
